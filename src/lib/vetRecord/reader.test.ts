@@ -11,8 +11,10 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { integrityMessage, readVetnotesFile } from './reader';
 import { renderRecordText } from './render';
-import { noteDigest, recordDigest, verifyRecord } from './verify';
+import { bodyDigest, noteDigest, recordDigest, verifyRecord } from './verify';
+import { TEXT_CONTAINER_MESSAGE } from './read';
 import type { VetRecord } from './types';
+import { validateRecord as validateRecordC44ca14 } from './__old__/validate-c44ca14';
 
 const fixture = (name: string) => readFileSync(join(__dirname, 'fixtures', name), 'utf8');
 const exampleVet = fixture('example-referral.vet');
@@ -198,5 +200,92 @@ describe('vendored from core (Task 9)', () => {
   it("frozen 1.0.0 file renders to core's text", () => {
     const record = JSON.parse(fixture('example-referral-1.0.0.vet')) as VetRecord;
     expect(renderRecordText(record)).toBe(fixture('example-referral-1.0.0.txt'));
+  });
+});
+
+describe('1.1.0 note bodies (Task 10)', () => {
+  // The exact string from plan Task 3 (core packages/functions/test/fixtures/vetRecord/goldenBody.ts).
+  const GOLDEN_BODY =
+    '@ 2026-11-28 09:40 Dr Mac\n#1 Vomiting\nHISTORY:\nV/D x2 days, eating ½ tab\nEXAM:\nBAR, T 38.6, Neut 12.1 x10⁹/L\n- V/D\nPLAN:\nPlan was discussed\n\n@ 2026-11-28 10:15 Dr Smith\n#1 Vomiting\nTREATMENT:\nmaropitant 1 mg/kg SC';
+  const goldenText = fixture('golden-body-1.1.0.vet');
+  const golden = () => JSON.parse(goldenText) as VetRecord;
+  const hashes = JSON.parse(fixture('golden-body.json')) as { body_sha256: string; note_n2_sha256: string; content_sha256: string };
+
+  /** The seal, in the order all three copies use: body_sha256, then note sha256, then content_sha256. */
+  async function seal(record: VetRecord): Promise<VetRecord> {
+    const notes = [];
+    for (const n of record.notes) {
+      const { sha256: _s, body_sha256: _b, ...rest } = n;
+      const b = typeof rest.body === 'string' ? { body_sha256: await bodyDigest(rest.body) } : {};
+      const withBody = { ...rest, ...b } as VetRecord['notes'][number];
+      notes.push({ ...withBody, sha256: await noteDigest(withBody) });
+    }
+    const withNotes = { ...record, notes } as VetRecord;
+    return { ...withNotes, integrity: { algorithm: 'sha256', canonicalization: 'JCS', content_sha256: await recordDigest(withNotes) } } as VetRecord;
+  }
+
+  it('golden 1.1.0 file opens, verifies and shows the body', async () => {
+    const out = await readVetnotesFile(goldenText);
+    expect(out.kind).toBe('record');
+    if (out.kind !== 'record') return;
+    expect(out.integrity).toEqual({ ok: true });
+    expect(out.text).toContain(GOLDEN_BODY);
+    expect(out.text).toContain('\nbody sha256 ' + hashes.body_sha256 + '\n' + GOLDEN_BODY + '\n');
+  });
+
+  it('WebCrypto seal gives the golden hashes', async () => {
+    const { integrity: _i, ...rest } = golden();
+    const unsealed = { ...rest, notes: golden().notes.map(({ sha256: _s, body_sha256: _b, ...n }) => n) } as VetRecord;
+    const sealed = await seal(unsealed);
+    expect(await bodyDigest(GOLDEN_BODY)).toBe('a10ede7176a262a4f5f62484a7e756ee17c0922b375d8cd61139b0d101d07eab');
+    expect(sealed.notes[1]!.body_sha256).toBe(hashes.body_sha256);
+    expect(sealed.notes[1]!.sha256).toBe(hashes.note_n2_sha256);
+    expect(sealed.integrity!.content_sha256).toBe(hashes.content_sha256);
+    expect(hashes).toEqual({
+      body_sha256: 'a10ede7176a262a4f5f62484a7e756ee17c0922b375d8cd61139b0d101d07eab',
+      note_n2_sha256: '75c719d57a1151afda5ee537874e94e37b0f48f1f8a1957fec3d4d8989c5f80e',
+      content_sha256: '5dfa23fb6110a3259658fd616a53f0eb2e9d3d1c2fcbef3e17cae06314cbc70a',
+    });
+    expect(JSON.stringify(sealed, null, 2) + '\n').toBe(goldenText);
+  });
+
+  it('countersign is shown', async () => {
+    const record = golden();
+    record.notes[1]!.countersigns = [{ entry: 1, author: 'Dr Smith', by: 'Dr Mac' }];
+    const out = await readVetnotesFile(JSON.stringify(await seal(record)));
+    expect(out.kind).toBe('record');
+    if (out.kind !== 'record') return;
+    expect(out.integrity).toEqual({ ok: true });
+    expect(out.text).toContain(GOLDEN_BODY + '\nEntry 2 (2026-11-28 10:15): entered by Dr Smith, countersigned by Dr Mac\n');
+  });
+
+  it('changed body is caught', async () => {
+    const record = golden();
+    const n2 = record.notes[1]!;
+    const body = n2.body!;
+    n2.body = body.replace('T 38.6', 'T 38.7');
+    n2.sections = [{ heading: null, text: n2.body }];
+    expect(n2.body).not.toBe(body);
+    n2.sha256 = await noteDigest(n2);
+    record.integrity = { ...record.integrity!, content_sha256: await recordDigest(record) };
+    const out = await readVetnotesFile(JSON.stringify(record));
+    expect(out.kind === 'record' && out.integrity).toEqual({ ok: false, reason: 'body_changed', noteIds: ['n2'] });
+    expect(out.kind === 'record' && integrityMessage(out.integrity)).toEqual({ ok: false, text: "A note's text has changed since the file was made." });
+  });
+
+  it('text-first file is refused plainly', async () => {
+    expect(await readVetnotesFile('DOTVET-NOTE 1\nEXAM:\nBAR')).toEqual({ kind: 'text_container', message: TEXT_CONTAINER_MESSAGE });
+  });
+
+  it('unknown version is refused', async () => {
+    const record = golden();
+    record.version = '1.2.0' as VetRecord['version'];
+    const out = await readVetnotesFile(JSON.stringify(record));
+    expect(out.kind).toBe('invalid');
+    expect(out.kind === 'invalid' && out.errors).toContain('version: must be one of 1.0.0, 1.1.0');
+  });
+
+  it('the old reader refuses 1.1.0', () => {
+    expect(validateRecordC44ca14(golden()).errors).toContain('version: must be "1.0.0"');
   });
 });
