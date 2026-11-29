@@ -1,3 +1,4 @@
+// @ts-nocheck — plain Node ops helper, exercised by its vitest suite.
 /**
  * Pure helpers for pilot-pro-grant.mjs (no network). Tested by
  * src/lib/server/pilot_pro_grant.test.ts.

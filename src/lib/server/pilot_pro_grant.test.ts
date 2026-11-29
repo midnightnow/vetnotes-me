@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest';
-// @ts-expect-error plain .mjs ops helper, no types
 import { parseArgs, pilotGrantFields, decide, MAX_DAYS } from '../../../scripts/ops/pilot-pro-grant-lib.mjs';
 
 const NOW = Date.parse('2026-11-29T00:00:00Z');
