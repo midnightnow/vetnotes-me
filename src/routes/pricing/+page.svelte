@@ -106,7 +106,7 @@
         'Cloud SOAP structuring from voice',
         'Premium charge detection on every consult',
         'Advanced clinical templates',
-        'Sync notes to your practice system'
+        'Send notes to VetSorcery'
       ],
       cta: { label: 'Subscribe', action: 'pro' },
       secondary: null,
