@@ -285,6 +285,29 @@ describe('1.1.0 note bodies (Task 10)', () => {
     expect(out.kind === 'invalid' && out.errors).toContain('version: must be one of 1.0.0, 1.1.0');
   });
 
+  it('a 2.0.0 file is refused on its version', async () => {
+    const record = golden();
+    record.version = '2.0.0' as VetRecord['version'];
+    const out = await readVetnotesFile(JSON.stringify(record));
+    expect(out.kind).toBe('invalid');
+    expect(out.kind === 'invalid' && out.errors).toContain('version: must be one of 1.0.0, 1.1.0');
+  });
+
+  // A 1.0.0 file has a readable version, so it is refused by the body rule, not a version error.
+  it('a 1.0.0 file carrying a body is refused', async () => {
+    const relabelled = golden();
+    relabelled.version = '1.0.0';
+    const out = await readVetnotesFile(JSON.stringify(relabelled));
+    expect(out.kind).toBe('invalid');
+    expect(out.kind === 'invalid' && out.errors).toContain('notes[1].body: only allowed in version 1.1.0');
+
+    const frozen = JSON.parse(fixture('example-referral-1.0.0.vet'));
+    frozen.notes[0] = { ...frozen.notes[0], body: GOLDEN_BODY };
+    const out2 = await readVetnotesFile(JSON.stringify(frozen));
+    expect(out2.kind).toBe('invalid');
+    expect(out2.kind === 'invalid' && out2.errors).toContain('notes[0].body: only allowed in version 1.1.0');
+  });
+
   it('the old reader refuses 1.1.0', () => {
     expect(validateRecordC44ca14(golden()).errors).toContain('version: must be "1.0.0"');
   });
