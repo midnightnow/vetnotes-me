@@ -2,6 +2,11 @@
 // Runs before any data leaves the browser
 
 const REDACTION_PATTERNS = [
+    // Australian landlines as usually written: "07 4033 2900", "(07) 4033 2900",
+    // "+61 7 4033 2900". The mobile rule below wants 3+3/4 digit groups and misses
+    // the 4+4 landline shape; the old catch-all postcode rule used to hide these
+    // by accident.
+    { pattern: /(?:\+61[\s.-]?|\b61[\s.-]?|\(0|\b0)[2378]\)?[\s.-]?\d{4}[\s.-]?\d{4}\b/g, replacement: '[PHONE]' },
     // Phone numbers (various formats)
     { pattern: /\b(?:\+?61|0)[\s.-]?(?:4[\d]{2}|[2-9])[\s.-]?\d{3}[\s.-]?\d{3,4}\b/g, replacement: '[PHONE]' },
     { pattern: /\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b/g, replacement: '[PHONE]' },
@@ -18,10 +23,10 @@ const REDACTION_PATTERNS = [
     // Australian postcodes — only next to a state. The state used to be optional,
     // which made every four-digit number a postcode: "1000 ml" left the browser
     // as "[POSTCODE] ml". Doses, weights, counts and years must pass through.
-    { pattern: /\b[0-9]{4}\b(?=[\s,]*(?:NSW|VIC|QLD|WA|SA|TAS|NT|ACT)\b)/gi, replacement: '[POSTCODE]' },
+    { pattern: /\b[0-9]{4}\b(?=[\s,]*(?:NSW|VIC|QLD|WA|SA|TAS|NT|ACT|Nsw|Vic|Qld|Tas)\b)/g, replacement: '[POSTCODE]' },
     // Capture group, not a lookbehind: Safari before 16.4 cannot parse one, and a
     // regex that fails to parse takes the whole editor down on an older iPhone.
-    { pattern: /(\b(?:NSW|VIC|QLD|WA|SA|TAS|NT|ACT)[\s,]+)[0-9]{4}\b/gi, replacement: '$1[POSTCODE]' },
+    { pattern: /(\b(?:NSW|VIC|QLD|WA|SA|TAS|NT|ACT|Nsw|Vic|Qld|Tas)[\s,]+)[0-9]{4}\b/g, replacement: '$1[POSTCODE]' },
 
     // Street addresses
     { pattern: /\b\d+\s+[A-Za-z]+\s+(?:St(?:reet)?|Rd|Road|Ave(?:nue)?|Dr(?:ive)?|Ct|Court|Cres(?:cent)?|Pl(?:ace)?|Lane|Way)\b/gi, replacement: '[ADDRESS]' },
