@@ -1,5 +1,5 @@
 /* VENDORED. Change it in core first and re-copy; scripts/check-vetrecord-vendored.mjs enforces it.
-   core e55a3d939e73ad3f74c595527c712d3554f2b241 packages/functions/src/lib/vetRecord/validate.ts */
+   core f7adc81d3f428f36a59addc17d7d3e5f5d27b323 packages/functions/src/lib/vetRecord/validate.ts */
 /**
  * Structural and privacy validation for a VetNotes Record. A reader runs this
  * before showing a file; a writer runs it before sealing. Returns every problem
@@ -350,7 +350,7 @@ function checkNoteBody(n: Record<string, any>, p: string, version: unknown, err:
   }
   let last = -1;
   for (let j = 0; j < n.countersigns.length; j++) {
-    const c = n.countersigns[j];
+    const c: any = n.countersigns[j];
     const cp = `${p}.countersigns[${j}]`;
     if (!isObj(c)) { err(cp, 'must be an object'); continue; }
     const entry = c.entry;

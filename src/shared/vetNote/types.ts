@@ -1,5 +1,5 @@
 /* VENDORED. Change it in core first and re-copy; scripts/check-vetrecord-vendored.mjs enforces it.
-   core e55a3d939e73ad3f74c595527c712d3554f2b241 packages/vet-note/src/types.ts */
+   core f7adc81d3f428f36a59addc17d7d3e5f5d27b323 packages/vet-note/src/types.ts */
 export type HeadingSetId = 'six' | 'soap';
 
 export type Gap = {
