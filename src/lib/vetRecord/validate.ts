@@ -1,11 +1,12 @@
-/* VENDORED from midnightnow/vetsorcery packages/functions/src/lib/vetRecord/validate.ts @ b41dd0d1 (PR #150).
-   Change it there first and re-copy; reader.test.ts checks this copy against core's example file. */
+/* VENDORED. Change it in core first and re-copy; scripts/check-vetrecord-vendored.mjs enforces it.
+   core e55a3d939e73ad3f74c595527c712d3554f2b241 packages/functions/src/lib/vetRecord/validate.ts */
 /**
  * Structural and privacy validation for a VetNotes Record. A reader runs this
  * before showing a file; a writer runs it before sealing. Returns every problem
  * found, not just the first, so a converter bug is visible in one pass.
  */
-import { RECORD_FORMAT, RECORD_VERSION, type RecordKind, type VetRecord } from './types';
+import { checkBody } from './body';
+import { BODY_GRAMMAR, READABLE_VERSIONS, RECORD_FORMAT, type RecordKind, type VetRecord } from './types';
 
 export interface ValidationResult {
   ok: boolean;
@@ -99,7 +100,9 @@ export function validateRecord(input: unknown): ValidationResult {
   };
 
   if (r.format !== RECORD_FORMAT) err('format', `must be "${RECORD_FORMAT}"`);
-  if (r.version !== RECORD_VERSION) err('version', `must be "${RECORD_VERSION}"`);
+  // A fixed list, not a 1.x pattern (R1): unknown keys are never refused, so a future
+  // minor version's meaning must not be printed as if it were this one.
+  if (!(READABLE_VERSIONS as readonly unknown[]).includes(r.version)) err('version', `must be one of ${READABLE_VERSIONS.join(', ')}`);
   if (!isNonEmpty(r.id)) err('id', 'required');
   if (!KINDS.includes(r.kind)) err('kind', `must be one of ${KINDS.join(', ')}`);
   if (!isInstant(r.created_at)) err('created_at', 'must be an ISO 8601 instant with an offset');
@@ -200,6 +203,7 @@ export function validateRecord(input: unknown): ValidationResult {
         if (!isNonEmpty(s.text)) err(`${sp}.text`, 'required (an empty section is left out, not carried empty)');
         else if (UNVERIFIED_AI_MARKER.test(s.text)) err(`${sp}.text`, 'carries the unverified AI-draft marker; such a note never travels');
       });
+      checkNoteBody(n, p, r.version, err);
     });
   }
 
@@ -234,7 +238,10 @@ export function validateRecord(input: unknown): ValidationResult {
       if (!isDayOrNull(x.prescribed)) err(`${p}.prescribed`, 'must be YYYY-MM-DD or null');
       if (!isDayOrNull(x.end)) err(`${p}.end`, 'must be YYYY-MM-DD or null');
       if (!isDayOrNull(x.script_expires)) err(`${p}.script_expires`, 'must be YYYY-MM-DD or null');
-      optStrs(p, x, ['name', 'dose', 'frequency', 'route', 'duration', 'instructions']);
+      optStrs(p, x, ['name', 'dose', 'frequency', 'route', 'duration', 'instructions', 'schedule']);
+      if (x.register_tier !== undefined && x.register_tier !== null && x.register_tier !== 'S8' && x.register_tier !== 'S4R') {
+        err(`${p}.register_tier`, 'must be "S8", "S4R" or null');
+      }
       if (!x.name && !x.dose && !x.instructions) err(p, 'a medication with no name, dose or instructions says nothing');
     });
     const allergies = facts.allergies;
@@ -295,4 +302,68 @@ export function validateRecord(input: unknown): ValidationResult {
   });
 
   return { ok: errors.length === 0, errors };
+}
+
+const BODY_KEYS = ['heading_set', 'body_grammar', 'body', 'body_sha256'] as const;
+const HEX64 = /^[0-9a-f]{64}$/;
+const COUNTERSIGNER_MAX_UNITS = 200;
+const LINE_BREAK = /[\n\r\u0085\u2028\u2029]/;
+
+/**
+ * The 1.1.0 body fields of one note (R3-R5, R9, R10). Shape and format only:
+ * whether body_sha256 is the body's digest is verifyRecord's job, as sha256 is.
+ * Never throws: checkBody never throws, and every field is type-checked first.
+ */
+function checkNoteBody(n: Record<string, any>, p: string, version: unknown, err: (path: string, msg: string) => void): void {
+  const present = BODY_KEYS.filter((k) => n[k] !== undefined);
+  let entryAuthors: string[] | null = null;
+  if (present.length > 0) {
+    if (version !== '1.1.0') err(`${p}.body`, 'only allowed in version 1.1.0');
+    else if (present.length < BODY_KEYS.length) err(`${p}.body`, 'heading_set, body_grammar, body and body_sha256 go together');
+    else {
+      if (n.body_grammar !== BODY_GRAMMAR) err(`${p}.body_grammar`, `must be "${BODY_GRAMMAR}"`);
+      const check = checkBody(n.body, n.heading_set);
+      if (check.ok === true) {
+        entryAuthors = check.note.entries.map((e) => e.author);
+        // R9: the note's author is the body's one author, or null when unknown or more than one.
+        if (n.author !== null && n.author !== undefined && entryAuthors.some((a) => a !== n.author)) {
+          err(`${p}.author`, "must be the body's one author, or null");
+        }
+      } else err(`${p}.body`, `is not canonical vet-note text (${check.fault})`);
+      if (typeof n.body === 'string' && UNVERIFIED_AI_MARKER.test(n.body)) {
+        err(`${p}.body`, 'carries the unverified AI-draft marker; such a note never travels');
+      }
+      if (typeof n.body_sha256 !== 'string' || !HEX64.test(n.body_sha256)) err(`${p}.body_sha256`, 'must be 64 lower-case hex characters');
+      const s = n.sections;
+      if (!Array.isArray(s) || s.length !== 1 || !isObj(s[0]) || s[0].heading !== null || s[0].text !== n.body) {
+        err(`${p}.sections`, 'must be exactly the body, as one section with no heading');
+      }
+      if (n.signoff !== 'signed') err(`${p}.signoff`, 'a note with a body is signed');
+    }
+  }
+
+  if (n.countersigns === undefined) return;
+  if (n.body === undefined) { err(`${p}.countersigns`, 'only allowed beside a body'); return; }
+  if (!Array.isArray(n.countersigns) || n.countersigns.length === 0) {
+    err(`${p}.countersigns`, 'must be a non-empty list of { entry, author, by }');
+    return;
+  }
+  let last = -1;
+  for (let j = 0; j < n.countersigns.length; j++) {
+    const c = n.countersigns[j];
+    const cp = `${p}.countersigns[${j}]`;
+    if (!isObj(c)) { err(cp, 'must be an object'); continue; }
+    const entry = c.entry;
+    // When the body itself is refused, its entries are unknown: only the integer order is checked.
+    const inBody = entryAuthors === null || (typeof entry === 'number' && entry < entryAuthors.length);
+    if (!Number.isInteger(entry) || entry <= last || !inBody) err(`${cp}.entry`, 'must name an entry of the body, in ascending order, once');
+    else {
+      last = entry;
+      if (entryAuthors !== null && c.author !== entryAuthors[entry]) err(`${cp}.author`, "must equal that entry's author");
+    }
+    const by = c.by;
+    if (!isNonEmpty(by) || by.length > COUNTERSIGNER_MAX_UNITS || by.normalize('NFC') !== by || LINE_BREAK.test(by)) {
+      err(`${cp}.by`, 'must name the countersigning vet');
+    }
+  }
 }

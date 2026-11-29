@@ -5,10 +5,12 @@
  * check for the vendored library: the browser verifier must accept what core
  * sealed, and the readable text must match what core renders, byte for byte.
  */
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { integrityMessage, readVetnotesFile } from './reader';
+import { renderRecordText } from './render';
 import { noteDigest, recordDigest, verifyRecord } from './verify';
 import type { VetRecord } from './types';
 
@@ -169,5 +171,32 @@ describe('readVetnotesFile', () => {
   it('refuses an oversized file without parsing it', async () => {
     const out = await readVetnotesFile('x'.repeat(5 * 1024 * 1024 + 1));
     expect(out).toEqual({ kind: 'unreadable', message: expect.stringMatching(/too large/) });
+  });
+});
+
+describe('vendored from core (Task 9)', () => {
+  const CORE_DIR = process.env.CORE_DIR;
+  if (!CORE_DIR) console.warn('vendored files match core: skipped, CORE_DIR is not set');
+
+  it.skipIf(!CORE_DIR)('vendored files match core', () => {
+    expect(() =>
+      execFileSync('node', ['scripts/check-vetrecord-vendored.mjs'], {
+        env: { ...process.env, CORE_DIR },
+        stdio: 'pipe',
+      }),
+    ).not.toThrow();
+  });
+
+  it('renders a scheduled medication badge like core', () => {
+    const record = JSON.parse(exampleVet);
+    record.facts.medications[0].register_tier = 'S8';
+    const text = renderRecordText(record as VetRecord);
+    expect(text).toContain('[S8]');
+    expect(text).toBe(fixture('example-referral-s8.txt'));
+  });
+
+  it("frozen 1.0.0 file renders to core's text", () => {
+    const record = JSON.parse(fixture('example-referral-1.0.0.vet')) as VetRecord;
+    expect(renderRecordText(record)).toBe(fixture('example-referral-1.0.0.txt'));
   });
 });
