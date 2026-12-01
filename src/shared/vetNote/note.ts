@@ -1,5 +1,5 @@
 /* VENDORED. Change it in core first and re-copy; scripts/check-vetrecord-vendored.mjs enforces it.
-   core 2f091680de56f5fba33912608cf2287c1fcac915 packages/vet-note/src/note.ts */
+   core f4357da2 packages/vet-note/src/note.ts */
 import { badStampField, classifyStoredLine, escapeIfNeeded, isClockTime } from './grammar';
 import type { Entry, HeadingSetId, Item, Note, ProblemStatus } from './types';
 

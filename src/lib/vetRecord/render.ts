@@ -1,5 +1,5 @@
 /* VENDORED. Change it in core first and re-copy; scripts/check-vetrecord-vendored.mjs enforces it.
-   core 2f091680de56f5fba33912608cf2287c1fcac915 packages/functions/src/lib/vetRecord/render.ts */
+   core f4357da2 packages/functions/src/lib/vetRecord/render.ts */
 /**
  * The readable rendering of a VetNotes Record: plain text a vet can read top to
  * bottom, print, or paste into any PMS. Deterministic (no clock, no locale), and

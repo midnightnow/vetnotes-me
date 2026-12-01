@@ -1,5 +1,5 @@
 /* VENDORED. Change it in core first and re-copy; scripts/check-vetrecord-vendored.mjs enforces it.
-   core 2f091680de56f5fba33912608cf2287c1fcac915 packages/vet-note/src/grammar.ts */
+   core f4357da2 packages/vet-note/src/grammar.ts */
 import type { HeadingSetId, ProblemStatus } from './types';
 
 export const HEADING_SETS: Record<HeadingSetId, readonly string[]> = {

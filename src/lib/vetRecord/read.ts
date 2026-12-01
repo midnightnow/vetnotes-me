@@ -1,5 +1,5 @@
 /* VENDORED. Change it in core first and re-copy; scripts/check-vetrecord-vendored.mjs enforces it.
-   core 2f091680de56f5fba33912608cf2287c1fcac915 packages/functions/src/lib/vetRecord/read.ts */
+   core f4357da2 packages/functions/src/lib/vetRecord/read.ts */
 /**
  * The total loader for a .vet file's text. It never throws. A first line starting
  * `DOTVET-NOTE ` is a text-first container (R6): this library defines no such container,

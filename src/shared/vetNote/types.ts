@@ -1,5 +1,5 @@
 /* VENDORED. Change it in core first and re-copy; scripts/check-vetrecord-vendored.mjs enforces it.
-   core 2f091680de56f5fba33912608cf2287c1fcac915 packages/vet-note/src/types.ts */
+   core f4357da2 packages/vet-note/src/types.ts */
 export type HeadingSetId = 'six' | 'soap';
 
 export type Gap = {
@@ -56,9 +56,10 @@ export type PlaceResult =
   /**
    * `unknown_heading` (with `line`): a bare heading line the active set does not have: a line that
    * starts with a word and ends in a colon with nothing after it (`DISCHARGE:`, `Follow-up:`, `D/C:`, `Day 2:`).
+   * `empty_heading` (with `line`): a heading of the set with no words before the next heading, problem block or the end.
    * `entry_from_another_day`: an add whose `ctx.date` is not the entry's date; start a new entry.
    */
-  | { ok: false; reason: 'empty' | 'needs_heading' | 'unknown_problem' | 'not_your_entry' | 'entry_signed' | 'bad_problem_title' | 'unknown_heading' | 'entry_from_another_day'; line?: number; lines?: string[] }
+  | { ok: false; reason: 'empty' | 'needs_heading' | 'unknown_problem' | 'not_your_entry' | 'entry_signed' | 'bad_problem_title' | 'unknown_heading' | 'empty_heading' | 'entry_from_another_day'; line?: number; lines?: string[] }
   /**
    * `#<n> <text>` where `<text>` is not problem n's title (trimmed, any case). `title` is the title
    * on the list. Notes for the problem go on the lines after a bare `#<n>`.
