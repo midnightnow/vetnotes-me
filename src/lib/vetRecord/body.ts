@@ -1,5 +1,5 @@
 /* VENDORED. Change it in core first and re-copy; scripts/check-vetrecord-vendored.mjs enforces it.
-   core f7adc81d3f428f36a59addc17d7d3e5f5d27b323 packages/functions/src/lib/vetRecord/body.ts */
+   core 2f091680de56f5fba33912608cf2287c1fcac915 packages/functions/src/lib/vetRecord/body.ts */
 /**
  * A note body (1.1.0) is the note text word for word, in the vet-note grammar.
  * It is accepted only when it is already canonical: the renderNote fixed point

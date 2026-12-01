@@ -1,5 +1,5 @@
 /* VENDORED. Change it in core first and re-copy; scripts/check-vetrecord-vendored.mjs enforces it.
-   core f7adc81d3f428f36a59addc17d7d3e5f5d27b323 packages/vet-note/src/types.ts */
+   core 2f091680de56f5fba33912608cf2287c1fcac915 packages/vet-note/src/types.ts */
 export type HeadingSetId = 'six' | 'soap';
 
 export type Gap = {
@@ -53,6 +53,16 @@ export type PlaceContext = {
 export type PlaceResult =
   /** `added` is the items this input placed: in add mode the last `trace.length` items of `entry`, in new mode all of them. */
   | { ok: true; entry: Entry; added: Item[]; newProblems: { n: number; title: string }[]; trace: Segment[]; gaps: Gap[] }
-  | { ok: false; reason: 'empty' | 'needs_heading' | 'unknown_problem' | 'not_your_entry' | 'entry_signed' | 'bad_problem_title'; line?: number; lines?: string[] }
+  /**
+   * `unknown_heading` (with `line`): a bare heading line the active set does not have: a line that
+   * starts with a word and ends in a colon with nothing after it (`DISCHARGE:`, `Follow-up:`, `D/C:`, `Day 2:`).
+   * `entry_from_another_day`: an add whose `ctx.date` is not the entry's date; start a new entry.
+   */
+  | { ok: false; reason: 'empty' | 'needs_heading' | 'unknown_problem' | 'not_your_entry' | 'entry_signed' | 'bad_problem_title' | 'unknown_heading' | 'entry_from_another_day'; line?: number; lines?: string[] }
+  /**
+   * `#<n> <text>` where `<text>` is not problem n's title (trimmed, any case). `title` is the title
+   * on the list. Notes for the problem go on the lines after a bare `#<n>`.
+   */
+  | { ok: false; reason: 'problem_title_mismatch'; line: number; n: number; title: string }
   /** ctx.date must be a real YYYY-MM-DD date, ctx.time HH:MM, ctx.author non-empty with no line break and no leading or trailing space. */
   | { ok: false; reason: 'bad_context'; field: 'date' | 'time' | 'author' };

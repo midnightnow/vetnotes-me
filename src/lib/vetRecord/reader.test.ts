@@ -259,6 +259,23 @@ describe('1.1.0 note bodies (Task 10)', () => {
     expect(out.text).toContain(GOLDEN_BODY + '\nEntry 2 (2026-11-28 10:15): entered by Dr Smith, countersigned by Dr Mac\n');
   });
 
+  // Core rulings F1 and F4 changed what the input placer reads as a heading. The stored note
+  // grammar did not change, so a file whose body holds such lines still opens word for word
+  // (core packages/functions/test/vetRecordBody.test.ts pins the same lines).
+  it('keeps stored lines the input rulings F1 and F4 re-read, word for word', async () => {
+    const lines = ['Tx - maropitant 1 mg/kg', 'plan colon recheck 3 days', 'Diet:', 'Follow-up:', 'pe: NAD', 'diag: bloods'];
+    const record = golden();
+    const n2 = record.notes[1]!;
+    const body = n2.body! + '\n' + lines.join('\n');
+    n2.body = body;
+    n2.sections = [{ heading: null, text: body }];
+    const out = await readVetnotesFile(JSON.stringify(await seal(record)));
+    expect(out.kind).toBe('record');
+    if (out.kind !== 'record') return;
+    expect(out.integrity).toEqual({ ok: true });
+    expect(out.text).toContain('\n' + body + '\n');
+  });
+
   it('changed body is caught', async () => {
     const record = golden();
     const n2 = record.notes[1]!;

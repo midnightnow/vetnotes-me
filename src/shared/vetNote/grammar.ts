@@ -1,5 +1,5 @@
 /* VENDORED. Change it in core first and re-copy; scripts/check-vetrecord-vendored.mjs enforces it.
-   core f7adc81d3f428f36a59addc17d7d3e5f5d27b323 packages/vet-note/src/grammar.ts */
+   core 2f091680de56f5fba33912608cf2287c1fcac915 packages/vet-note/src/grammar.ts */
 import type { HeadingSetId, ProblemStatus } from './types';
 
 export const HEADING_SETS: Record<HeadingSetId, readonly string[]> = {
@@ -7,15 +7,17 @@ export const HEADING_SETS: Record<HeadingSetId, readonly string[]> = {
   soap: ['SUBJECTIVE', 'OBJECTIVE', 'ASSESSMENT', 'PLAN'],
 };
 
-/** Typed or dictated names. Keys are lower case; matching is case-insensitive. No `dx`, no single letters. */
+/**
+ * Typed heading names (ruling F1). Keys are lower case; matching is case-insensitive.
+ * `pe`, `diag` and `dx` are not aliases (PE is also pleural effusion, Dx a diagnosis), and there are
+ * no single letters.
+ */
 export const INPUT_ALIASES: Record<string, string> = {
   history: 'HISTORY',
   hx: 'HISTORY',
   exam: 'EXAM',
-  pe: 'EXAM',
   'physical exam': 'EXAM',
   diagnostics: 'DIAGNOSTICS',
-  diag: 'DIAGNOSTICS',
   assessment: 'ASSESSMENT',
   treatment: 'TREATMENT',
   tx: 'TREATMENT',
@@ -32,6 +34,8 @@ export type LineKind =
   | { kind: 'problem_new'; title: string }
   | { kind: 'problem_graduate'; n: number; title: string }
   | { kind: 'problem_status'; n: number; status: ProblemStatus }
+  /** Input only (ruling F4): a whole line shaped like a heading (see BARE_HEADING_SHAPE) that the active set does not have. */
+  | { kind: 'unknown_heading'; text: string }
   | { kind: 'body'; text: string };
 
 const body = (text: string): LineKind => ({ kind: 'body', text });
@@ -40,8 +44,16 @@ const aliasPattern = Object.keys(INPUT_ALIASES)
   .sort((a, b) => b.length - a.length)
   .map((a) => a.replace(/ /g, '\\s+'))
   .join('|');
-// alias, then a separator: optional spaces + ':' | optional spaces + '-' followed by space/end | ' colon ' word.
-const INPUT_HEADING = new RegExp(`^(${aliasPattern})(?:\\s*:|\\s*-(?=\\s|$)|\\s+colon(?=\\s|$))\\s*`, 'i');
+// Ruling F1: a heading is `<alias>:` only (optional spaces before the colon). The dash form
+// (`Tx - x`) and the spoken word `colon` are body text here; `proposeSpokenHeadings` offers the
+// spoken form to the vet as a visible edit instead.
+const INPUT_HEADING = new RegExp(`^(${aliasPattern})\\s*:\\s*`, 'i');
+// Ruling F4, widened after the second review: a whole line that starts with a word and ends in a
+// colon with nothing after it. The first word is letters and the joiners vets use in headings
+// (- / & . ( ) and an apostrophe); later words may also hold digits (`Follow-up:`, `D/C:`, `O/E:`,
+// `Day 2:`, `Discharge instructions (owner):`). Any other mark (comma, semicolon, #, +, an inner
+// colon), a leading digit or a digit in the first word (`10:`, `T4:`) leaves the line as body.
+const BARE_HEADING_SHAPE = /^\p{L}[\p{L}\-/&.()'\u2019]*(?: [\p{L}\d \-/&.()'\u2019]*)?:$/u;
 
 const TIME = '(?:[01]\\d|2[0-3]):[0-5]\\d';
 const STAMP = new RegExp(`^@ (\\d{4}-\\d{2}-\\d{2}) (${TIME}) (\\S.*)$`);
@@ -100,8 +112,9 @@ export function classifyInputLine(line: string, set: HeadingSetId): LineKind {
     if (name && HEADING_SETS[set].includes(name)) {
       return { kind: 'heading', name, rest: line.slice(h[0].length), headingChars: h[0].length };
     }
-    return body(line);
   }
+  if (BARE_HEADING_SHAPE.test(line)) return { kind: 'unknown_heading', text: line };
+  if (h) return body(line);
 
   const nw = /^#new\s+(\S.*)$/i.exec(line);
   if (nw) return { kind: 'problem_new', title: nw[1]! };
