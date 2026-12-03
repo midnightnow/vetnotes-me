@@ -2,10 +2,12 @@
  * The free VetNotes reader (aiva.md §6: "it's like pdf the free version includes
  * reader functions"). Takes the text of a file the clinic already holds and says
  * what it is: a valid record (with its readable text and integrity result), a
- * record that breaks the format, an older VetNotes export, or not a VetNotes
- * file at all. Pure and local: nothing here touches the network or storage.
+ * record that breaks the format, an older VetNotes export, a text-first .vet
+ * container (refused plainly, R6), or not a VetNotes file at all. Pure and
+ * local: nothing here touches the network or storage.
  */
 import { CanonicalizationError } from './canonical';
+import { readVetFile } from './read';
 import { renderRecordText } from './render';
 import { RECORD_FORMAT, type VetRecord } from './types';
 import { validateRecord } from './validate';
@@ -18,6 +20,7 @@ export type ReaderOutcome =
   | { kind: 'record'; record: VetRecord; text: string; integrity: VerifyResult }
   | { kind: 'invalid'; errors: string[] }
   | { kind: 'legacy'; message: string }
+  | { kind: 'text_container'; message: string }
   | { kind: 'unreadable'; message: string };
 
 const NOT_A_FILE = "This isn't a VetNotes file. A VetNotes file ends in .vet and is made by VetSorcery or VetNotes.";
@@ -26,12 +29,10 @@ export async function readVetnotesFile(text: string): Promise<ReaderOutcome> {
   if (new Blob([text]).size > MAX_FILE_BYTES) {
     return { kind: 'unreadable', message: 'This file is too large to be a VetNotes file.' };
   }
-  let data: unknown;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    return { kind: 'unreadable', message: NOT_A_FILE };
-  }
+  const loaded = readVetFile(text);
+  if (loaded.kind === 'text_container') return { kind: 'text_container', message: loaded.message };
+  if (loaded.kind !== 'json') return { kind: 'unreadable', message: NOT_A_FILE };
+  const data = loaded.data;
   if (!data || typeof data !== 'object' || Array.isArray(data)) return { kind: 'unreadable', message: NOT_A_FILE };
   const d = data as Record<string, unknown>;
 
@@ -63,6 +64,7 @@ export async function readVetnotesFile(text: string): Promise<ReaderOutcome> {
 export function integrityMessage(result: VerifyResult): { ok: boolean; text: string } {
   if (result.ok) return { ok: true, text: 'Unchanged since it was made. (This shows the file was not altered; it does not prove who made it.)' };
   if (result.reason === 'unsealed') return { ok: false, text: 'This file has no integrity seal, so it cannot be checked for changes.' };
+  if (result.reason === 'body_changed') return { ok: false, text: "A note's text has changed since the file was made." };
   if (result.reason === 'note_changed') {
     const n = result.noteIds?.length ?? 0;
     return { ok: false, text: `Changed after it was made: ${n === 1 ? 'one note was' : `${n} notes were`} altered. Ask the sender for a fresh copy.` };

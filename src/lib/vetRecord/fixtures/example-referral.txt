@@ -42,3 +42,4 @@ Meloxicam 0.1 mg/kg PO SID. Strict rest. Refer for orthopaedic assessment, TPLO 
 INTEGRITY
 sha256 0b317c4cfdd5e4da90239e0af17a5d6a754d2beef925a0f272f79629d0e4a9e1 (JCS).
 This shows the file has not changed since it was made. It does not prove who made it.
+Notes: sealed as JSON (v1.0), no text seal.

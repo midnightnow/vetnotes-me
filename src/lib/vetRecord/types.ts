@@ -1,5 +1,5 @@
-/* VENDORED from midnightnow/vetsorcery packages/functions/src/lib/vetRecord/types.ts @ b41dd0d1 (PR #150).
-   Change it there first and re-copy; reader.test.ts checks this copy against core's example file. */
+/* VENDORED. Change it in core first and re-copy; scripts/check-vetrecord-vendored.mjs enforces it.
+   core f4357da2 packages/functions/src/lib/vetRecord/types.ts */
 /**
  * VetNotes Record — the portable clinical record file (`.vet`, format "vetnotes.record").
  *
@@ -20,8 +20,22 @@
  *  - A missing value is null, never a plausible default.
  */
 
+import type { HeadingSetId } from '../../shared/vetNote/types';
+
 export const RECORD_FORMAT = 'vetnotes.record' as const;
-export const RECORD_VERSION = '1.0.0' as const;
+
+/** Versions a reader accepts: a fixed list, never a pattern (global-constraints R1). */
+export type RecordVersion = '1.0.0' | '1.1.0';
+export const READABLE_VERSIONS: readonly RecordVersion[] = ['1.0.0', '1.1.0'];
+
+/** What each writer stamps. Only the referral writer may reach 1.1.0, and only when a note carries a body. */
+export const REFERRAL_WRITER_VERSION_LEGACY = '1.0.0' as const;
+export const REFERRAL_WRITER_VERSION_BODY = '1.1.0' as const;
+export const PASSPORT_WRITER_VERSION = '1.0.0' as const;
+export const EXTENSION_WRITER_VERSION = '1.0.0' as const;
+
+/** Grammar id of a note body (packages/vet-note). */
+export const BODY_GRAMMAR = 'vet-note/1' as const;
 
 /** What the file is for. Decides which sections may be present (validate.ts KIND_RULES). */
 export type RecordKind = 'referral' | 'transfer' | 'history' | 'passport';
@@ -131,6 +145,23 @@ export interface RecordNote {
   sections: NoteSection[];
   /** SHA-256 of the note's canonical form without this field (seal.ts). Lets one note be checked on its own. */
   sha256?: string;
+  /** 1.1.0 only; all four body fields are present together or absent together (validate.ts). */
+  heading_set?: HeadingSetId;
+  body_grammar?: typeof BODY_GRAMMAR;
+  /** The note text word for word, in the vet-note grammar. */
+  body?: string;
+  /** SHA-256 of the UTF-8 body (seal.ts). */
+  body_sha256?: string;
+  /** Nurse entries a vet countersigned, by 0-based entry position in the body (R9). */
+  countersigns?: RecordCountersign[];
+}
+
+export interface RecordCountersign {
+  entry: number;
+  /** The entry's stamp author. */
+  author: string;
+  /** The countersigning vet's member name. */
+  by: string;
 }
 
 export interface FactBase {
@@ -172,6 +203,10 @@ export interface RecordMedication extends FactBase {
   /** Expiry of the prescription itself (script validity), which is not when the course ends. */
   script_expires: string | null;
   status: MedicationStatus;
+  /** Poisons Standard schedule ('S8', 'S4', etc.) when recorded or classified as a controlled/regulated drug. */
+  schedule?: string | null;
+  /** Controlled-drug register tier ('S8' or 'S4R') when the medication belongs to the register. */
+  register_tier?: 'S8' | 'S4R' | null;
 }
 
 /**
@@ -270,7 +305,7 @@ export interface RecordIntegrity {
 
 export interface VetRecord {
   format: typeof RECORD_FORMAT;
-  version: typeof RECORD_VERSION;
+  version: RecordVersion;
   id: string;
   kind: RecordKind;
   created_at: string;

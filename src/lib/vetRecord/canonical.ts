@@ -1,5 +1,5 @@
-/* VENDORED from midnightnow/vetsorcery packages/functions/src/lib/vetRecord/canonical.ts @ ee5677fa (PR #135).
-   Change it there first and re-copy; reader.test.ts checks this copy against core's example file. */
+/* VENDORED. Change it in core first and re-copy; scripts/check-vetrecord-vendored.mjs enforces it.
+   core f4357da2 packages/functions/src/lib/vetRecord/canonical.ts */
 /**
  * RFC 8785 JSON Canonicalization Scheme (JCS) for the values a record holds:
  * object keys sorted by UTF-16 code units, no whitespace, strings and numbers

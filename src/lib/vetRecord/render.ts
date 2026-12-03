@@ -1,5 +1,5 @@
-/* VENDORED from midnightnow/vetsorcery packages/functions/src/lib/vetRecord/render.ts @ b41dd0d1 (PR #150).
-   Change it there first and re-copy; reader.test.ts checks this copy against core's example file. */
+/* VENDORED. Change it in core first and re-copy; scripts/check-vetrecord-vendored.mjs enforces it.
+   core f4357da2 packages/functions/src/lib/vetRecord/render.ts */
 /**
  * The readable rendering of a VetNotes Record: plain text a vet can read top to
  * bottom, print, or paste into any PMS. Deterministic (no clock, no locale), and
@@ -10,6 +10,7 @@
  *  - what was left out, and what the integrity digest does and does not prove.
  * A missing value prints as "Not recorded", never as a guess.
  */
+import { checkBody } from './body';
 import type { NoteSignoff, RecordKind, RecordNote, RecordSource, VetRecord } from './types';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -90,7 +91,9 @@ export function renderRecordText(record: VetRecord): string {
     heading(onRecord ? 'Medications on record' : 'Medications', onRecord ? '(recorded as active; not confirmed current)' : undefined);
     if (!f.medications.length) line(NOT_RECORDED);
     for (const m of f.medications) {
-      line(`- ${join([or(m.name), m.dose, m.frequency, m.route, m.duration], ' — ')}`);
+      const tierBadge = m.register_tier === 'S8' ? '[S8]' : m.register_tier === 'S4R' ? '[S4 regulated]' : m.schedule ? `[${m.schedule}]` : null;
+      const nameWithBadge = tierBadge ? `${or(m.name)} ${tierBadge}` : or(m.name);
+      line(`- ${join([nameWithBadge, m.dose, m.frequency, m.route, m.duration], ' — ')}`);
       const dates = join([
         m.prescribed ? `prescribed ${formatDay(m.prescribed)}` : null,
         m.end ? `ended ${formatDay(m.end)}` : null,
@@ -152,6 +155,17 @@ export function renderRecordText(record: VetRecord): string {
       line();
       line(`── ${join([formatDay(n.date), sourceLabel(sources.get(n.source)), n.author ?? 'author not recorded', signoffLabel(n)])}`);
       if (n.problem) line(`Problem: ${n.problem}`);
+      if (n.body !== undefined) {
+        // The body is the note, word for word. Its sections are only a derived copy (R5), so they are not printed again.
+        line(`body sha256 ${n.body_sha256}`);
+        line(n.body);
+        const checked = checkBody(n.body, n.heading_set);
+        for (const c of n.countersigns ?? []) {
+          const e = checked.ok ? checked.note.entries[c.entry] : undefined;
+          line(`Entry ${c.entry + 1} (${e ? `${e.date} ${e.time}` : 'time not recorded'}): entered by ${c.author}, countersigned by ${c.by}`);
+        }
+        continue;
+      }
       for (const section of n.sections) {
         if (section.heading) line(section.heading);
         line(section.text);
@@ -173,6 +187,9 @@ export function renderRecordText(record: VetRecord): string {
   if (record.integrity) {
     line(`sha256 ${record.integrity.content_sha256} (${record.integrity.canonicalization}).`);
     line('This shows the file has not changed since it was made. It does not prove who made it.');
+    line(record.version === '1.0.0'
+      ? 'Notes: sealed as JSON (v1.0), no text seal.'
+      : 'Notes with a text body: each body has its own sha256, shown above it.');
   } else {
     line('Not sealed.');
   }
