@@ -1,16 +1,21 @@
 <script lang="ts">
-  // Honest pricing: only what exists today. The scribe editor and CPD case
-  // library are genuinely free; CPD certification checkout is intentionally
-  // disabled until Stripe env is configured (api/cpd/checkout → 503), so we
-  // say "launching soon" rather than print a price that can't be bought.
-  // Practice-management plans live (and are purchasable) on vetsorcery.com —
-  // we link rather than mirror prices, so the two sites can't drift apart.
+  // One price for the scribe (owner decision 2026-12-11): A$49 a month per vet,
+  // after a free 30-day pilot that a vet sets up by hand
+  // (scripts/ops/pilot-pro-grant.mjs). There is no cheaper tier on this page and
+  // no "free in beta" plan. The editor still opens without an account; it then
+  // drafts with keyword rules, not AI, and the page says so in a sentence below
+  // the cards instead of listing it as a plan.
   //
-  // VetNotes Pro (A$49/mo) is the one tier here with a real Stripe price behind
-  // it (`VETNOTES_PRO_PRICE_ID`). Its button posts to /api/pro/checkout, which
-  // 503s with { configured: false } if the env is missing — in that case we show
-  // the pre-sale state rather than a dead button, so this page can never
-  // advertise a price that cannot actually be paid.
+  // Only the cloud AI note is gated by the paid plan (/api/soap/structure), so
+  // the card lists that and nothing that the unpaid editor also does.
+  //
+  // The Subscribe button posts to /api/pro/checkout (Stripe price
+  // `VETNOTES_PRO_PRICE_ID`), which charges at once: no trial is set there. It
+  // 503s with { configured: false } if the env is missing, and the page then
+  // shows the not-available message rather than a dead button.
+  // CPD certification checkout stays disabled until its Stripe env exists, so
+  // that card says "launching soon". Practice-management prices live on
+  // vetsorcery.com; we link rather than mirror them.
   let proBusy = $state(false);
   let proError = $state('');
 
@@ -47,19 +52,20 @@
 
   const tiers = [
     {
-      name: 'VetNotes Scribe',
-      price: 'Free',
-      period: 'during beta',
-      tagline: 'The consultation editor. No keyboards in the exam room.',
+      name: 'VetNotes Pro',
+      price: 'A$49',
+      period: 'a month per vet',
+      tagline: 'The scribe. Free 30-day pilot first, set up with you by a vet. No card.',
       features: [
-        'AI-assisted SOAP note editor',
-        'Voice-first consultation capture',
-        'Patient record pages',
-        'No payment details required'
+        'AI drafts the SOAP note from what you say in the consult',
+        'You check the draft, then copy it into your own practice system',
+        'Send notes to VetSorcery, if your clinic uses it',
+        'After the pilot: A$49 a month per vet, or you stop'
       ],
-      cta: { label: 'Open the editor', href: '/' },
-      secondary: { label: 'Sign in with Google', href: '/login?redirectTo=%2F' },
-      highlight: false
+      cta: { label: 'Subscribe', action: 'pro' },
+      secondary: { label: 'Ask for a free pilot', href: '/tickets' },
+      note: 'Subscribe charges A$49 today. For the free pilot, ask first.',
+      highlight: true
     },
     {
       name: 'CPD Academy',
@@ -74,43 +80,8 @@
       ],
       cta: { label: 'Browse CPD cases', href: '/cpd' },
       secondary: null,
+      note: '',
       highlight: false
-    },
-    {
-      name: 'VetNotes Basic',
-      price: 'A$10',
-      period: 'per month · 30-day free trial',
-      tagline: 'For the solo vet who lives in the editor.',
-      features: [
-        'Everything in VetNotes Scribe',
-        'Cloud SOAP structuring from voice',
-        'Extended template library'
-      ],
-      // Stripe Payment Link (plink_1U36YzQtktamRZKgnIiZQygK, 2026-08-11).
-      // stripeWebhook maps its 1000c recurring price → plan 'vetnotes_basic'.
-      cta: {
-        label: 'Start free trial',
-        href: 'https://buy.stripe.com/bJecN7cg62wB3VJ8P0eUU0E',
-        external: true
-      },
-      secondary: null,
-      highlight: false
-    },
-    {
-      name: 'VetNotes Pro',
-      price: 'A$49',
-      period: 'per month',
-      tagline: 'The full clinical AI suite for a single vet.',
-      features: [
-        'Everything in VetNotes Scribe',
-        'Cloud SOAP structuring from voice',
-        'Premium charge detection on every consult',
-        'Advanced clinical templates',
-        'Send notes to VetSorcery'
-      ],
-      cta: { label: 'Subscribe', action: 'pro' },
-      secondary: null,
-      highlight: true
     },
     {
       name: 'VetSorcery Practice OS',
@@ -123,8 +94,9 @@
         'Dental charting and S8 controlled-drug register',
         'VetNotes included in practice workflows'
       ],
-      cta: { label: 'See practice plans', href: 'https://vetsorcery.com/plans', external: true },
+      cta: { label: 'See practice plans', href: 'https://vetsorcery.com/pricing', external: true },
       secondary: { label: 'Try the live demo', href: 'https://vetsorcery.com/demo', external: true },
+      note: '',
       highlight: false
     }
   ];
@@ -134,7 +106,7 @@
   <title>Pricing | VetNotes</title>
   <meta
     name="description"
-    content="VetNotes is free during beta. CPD Academy cases are free with paid certification launching soon. Practice-management plans are on vetsorcery.com."
+    content="The VetNotes scribe is A$49 a month per vet, after a free 30-day pilot. CPD Academy cases are free. Practice-management plans are on vetsorcery.com."
   />
 </svelte:head>
 
@@ -143,12 +115,12 @@
     <div class="text-center mb-12">
       <h1 class="text-4xl font-extrabold text-slate-900 mb-3">Simple, honest pricing</h1>
       <p class="text-lg text-slate-600 max-w-2xl mx-auto">
-        VetNotes is free while in beta. Pay only for what's actually available to buy —
-        nothing here is a placeholder.
+        The VetNotes scribe is A$49 a month per vet, after a free 30-day pilot that a vet
+        sets up with you. No card for the pilot.
       </p>
     </div>
 
-    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
       {#each tiers as tier}
         <div
           class="bg-white rounded-2xl border p-8 flex flex-col {tier.highlight
@@ -185,6 +157,17 @@
               {#if proError}
                 <p class="text-sm text-red-600 text-center">{proError}</p>
               {/if}
+              {#if tier.secondary}
+                <a
+                  href={tier.secondary.href}
+                  class="block w-full text-center px-4 py-2.5 rounded-xl font-medium text-slate-700 border border-slate-300 hover:bg-slate-100 transition-colors"
+                >
+                  {tier.secondary.label}
+                </a>
+              {/if}
+              {#if tier.note}
+                <p class="text-xs text-slate-500 text-center">{tier.note}</p>
+              {/if}
             {:else}
             <a
               href={tier.cta.href}
@@ -212,7 +195,12 @@
       {/each}
     </div>
 
-    <p class="text-center text-sm text-slate-400 mt-10">
+    <p class="text-center text-sm text-slate-600 mt-10 max-w-2xl mx-auto">
+      You can <a href="/" class="text-blue-600 hover:underline">open the editor</a> without an account
+      or a plan. Without a plan or a pilot it drafts the note with keyword rules, not AI.
+    </p>
+
+    <p class="text-center text-sm text-slate-400 mt-4">
       Questions? <a href="/tickets" class="text-blue-600 hover:underline">Open a support ticket</a>
       — a real person reads every one.
     </p>

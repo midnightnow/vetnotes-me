@@ -72,8 +72,8 @@
                 <div class="p-6 bg-slate-900 border border-slate-800 rounded-xl">
                     <div class="text-[10px] uppercase tracking-widest font-semibold text-emerald-400 mb-2">Pricing</div>
                     <p class="text-gray-300 text-sm leading-relaxed">
-                        Free tier available — no account required for core voice-to-SOAP features. 
-                        Pro tier ($49/mo) adds VetSorcery sync, advanced templates, and priority processing.
+                        A$49 a month per vet, after a free 30-day pilot that a vet sets up with you.
+                        Without a plan the editor still opens, and drafts with keyword rules instead of AI.
                     </p>
                 </div>
                 <div class="p-6 bg-slate-900 border border-slate-800 rounded-xl">
@@ -120,12 +120,6 @@
                     <p class="text-gray-200 font-medium italic text-sm">
                         "Privacy-first by design. PII redaction happens in the browser — client data never 
                         leaves the device unprotected."
-                    </p>
-                </div>
-                <div class="p-5 border-l-4 border-emerald-500 bg-emerald-950/30 rounded-r-xl">
-                    <p class="text-gray-200 font-medium italic text-sm">
-                        "Free to use, no account required. We believe every vet should have access to AI 
-                        documentation tools regardless of what PMS they use."
                     </p>
                 </div>
             </div>

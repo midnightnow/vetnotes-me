@@ -10,11 +10,12 @@ The code is open source (MIT). The hosted app runs at **[vetnotes.me](https://ve
 
 | Plan | Price | What you get |
 |------|-------|--------------|
-| **VetNotes Scribe** | Free during beta | Voice capture, the SOAP note editor, patient record pages. Notes are structured locally with keyword rules. |
-| **VetNotes Basic** | A$10/mo (30-day free trial) | Cloud SOAP structuring from voice, extended templates. |
-| **VetNotes Pro** | A$49/mo | Cloud SOAP structuring, charge detection on every consult, advanced templates, sync to VetSorcery. |
+| **VetNotes Pro** (the scribe) | A$49/mo per vet, after a free 30-day pilot set up by hand | AI drafts the SOAP note from what you say (cloud structuring). You check it and copy it across, or send it to VetSorcery. |
 | **CPD Academy** | Free cases; paid certification not yet on sale | Clinical cases with scoring and a self-directed study record. **Not accredited CPD.** |
 | **[VetSorcery](https://vetsorcery.com)** | From A$199/mo for the first vet, A$100 per additional vet | The full practice-management system. VetNotes Pro is included. |
+
+The editor also opens without an account or a plan. It then structures notes locally with keyword
+rules, not AI. That is not a plan and it is not sold.
 
 "Sync to your practice system" means **VetSorcery**. There is no direct integration with ezyVet,
 RxWorks, IDEXX Neo or other PMS. For those, copy the note across.
@@ -28,9 +29,9 @@ RxWorks, IDEXX Neo or other PMS. For those, copy the note across.
   device, and VetNotes cannot redact it before that happens.
 - **PII redaction** (`src/lib/utils/redactor.ts`) runs in the browser on the *transcript text*,
   scrubbing client names, phone numbers and addresses before the text is sent for cloud structuring.
-- **Cloud SOAP structuring** (Basic/Pro) sends the redacted transcript to the VetNotes server
+- **Cloud SOAP structuring** (paid plan or pilot) sends the redacted transcript to the VetNotes server
   (`/api/soap/structure`), which calls Google Vertex AI (Gemini). No AI key is shipped in the browser.
-- **Local structuring** (free tier, or whenever the cloud path is unavailable) uses keyword rules in
+- **Local structuring** (no plan, or whenever the cloud path is unavailable) uses keyword rules in
   the browser. The status line says which path produced the note.
 - **Signed-in data** (notes sync, CPD records, entitlements) is stored in Google Cloud Firestore.
 

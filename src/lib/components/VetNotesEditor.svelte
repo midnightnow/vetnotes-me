@@ -72,8 +72,8 @@
 
     // ── Draft persistence (tab-scoped sessionStorage, PHI-safe) ──
     // See src/lib/utils/draftStorage.ts for the storage/TTL rationale.
-    const UPGRADE_URL =
-        "https://vetsorcery.com/pricing?utm_source=vetnotes&utm_medium=app&utm_campaign=upgrade_cta";
+    // The scribe is bought on this site (A$49 a month per vet), not on vetsorcery.com.
+    const UPGRADE_URL = "/pricing";
     let draftReady = false; // guard: don't persist until restore has run
     let draftRestored = false;
     let draftTimer: any = null;
