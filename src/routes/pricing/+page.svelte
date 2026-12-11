@@ -28,14 +28,17 @@
   let proError = $state('');
 
   // Stripe sends the vet back here with ?pro_paid=1 or ?pro_cancelled=1. Checkout
-  // has no guard against a second subscription, so once paid the page says so
-  // and takes the Subscribe button away instead of offering it again.
+  // has no guard against a second subscription, so on that return the page says
+  // so and takes the Subscribe button away instead of offering it again. The flag
+  // is only a URL, so the wording is conditional ("if you have just paid") and the
+  // flag is removed from the address bar so a copied link does not carry it.
   let paid = $state(false);
   let cancelled = $state(false);
   onMount(() => {
     const q = new URLSearchParams(window.location.search);
     paid = q.get('pro_paid') === '1';
     cancelled = q.get('pro_cancelled') === '1';
+    if (paid || cancelled) window.history.replaceState(window.history.state, '', window.location.pathname);
   });
 
   async function startProCheckout() {
@@ -74,7 +77,7 @@
   const PILOT_EMAIL = 'hello@aiva.vet';
   const PILOT_MAILTO =
     `mailto:${PILOT_EMAIL}?subject=${encodeURIComponent('Free 30-day scribe pilot')}` +
-    `&body=${encodeURIComponent('Clinic: \r\nVet: \r\nMobile: \r\nGoogle address you will sign in to VetNotes with: \r\nBest time for a call: \r\n')}`;
+    `&body=${encodeURIComponent('Clinic: \r\nVet: \r\nMobile: \r\nEmail address you will sign in to VetNotes with: \r\nBest time for a call: \r\n')}`;
 
   const tiers = [
     {
@@ -148,8 +151,9 @@
 
     {#if paid}
       <p role="status" class="max-w-2xl mx-auto mb-8 rounded-xl border border-emerald-300 bg-emerald-50 px-5 py-4 text-sm text-emerald-900 text-center">
-        Thank you. Your payment went through, so do not subscribe again. The AI draft is for the
-        account you paid with: reload the editor to use it. If it still says keyword rules, email {PILOT_EMAIL}.
+        If you have just paid at checkout, thank you: do not subscribe again. The AI draft is for the
+        account you paid with. Reload the editor to use it, and if it still says keyword rules, email
+        {PILOT_EMAIL}. If you have not paid, <a href="/pricing" class="underline" data-sveltekit-reload>open this page afresh</a>.
       </p>
     {:else if cancelled}
       <p role="status" class="max-w-2xl mx-auto mb-8 rounded-xl border border-slate-300 bg-white px-5 py-4 text-sm text-slate-700 text-center">
@@ -183,7 +187,7 @@
 
           <div class="space-y-2">
             {#if tier.cta.action === 'pro'}
-              {#if tier.secondary}
+              {#if tier.secondary && !paid}
                 <a
                   href={tier.secondary.href}
                   aria-describedby={`pilot-how-${i}`}
@@ -193,13 +197,14 @@
                 </a>
                 <p id={`pilot-how-${i}`} class="text-sm text-slate-700 text-center">
                   For clinics in Australia. The button opens an email to
-                  <span class="font-semibold select-all">{PILOT_EMAIL}</span>: send your clinic name and
-                  mobile number, and the vet who built it phones you to set it up.
+                  <span class="font-semibold select-all">{PILOT_EMAIL}</span>: send your clinic name, your
+                  mobile number and the email address you will sign in with, and the vet who built it phones
+                  you to set it up.
                 </p>
               {/if}
               {#if paid}
-                <p class="pt-4 mt-4 border-t border-slate-200 text-sm text-slate-700 text-center">
-                  You have paid. There is nothing more to do here.
+                <p class="text-sm text-slate-700 text-center">
+                  Just paid? There is nothing more to do here.
                 </p>
               {:else}
                 <div class="pt-4 mt-4 border-t border-slate-200 space-y-2">

@@ -14,7 +14,6 @@
     const features = [
         { name: 'Voice-to-SOAP', desc: 'Speak naturally during consult — AI structures into SOAP format automatically' },
         { name: 'PII Redaction', desc: 'Phone numbers, email addresses and street addresses in common written formats are masked in the browser before the transcript text goes to the AI. It is pattern matching and misses some' },
-        { name: 'Template Library', desc: 'Species-specific templates for wellness, dental, surgical, emergency, and exotic consults' },
         { name: 'Shorthand Engine', desc: 'Veterinary abbreviation expansion — type "hge" and get full clinical terminology' },
         { name: 'Billing Tray', desc: 'Volatile billing suggestions generated from clinical content in real-time' },
         { name: 'VetSorcery Sync', desc: 'Send a note to VetSorcery patient records, if your clinic uses VetSorcery' },

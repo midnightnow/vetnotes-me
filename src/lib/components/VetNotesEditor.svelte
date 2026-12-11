@@ -335,8 +335,8 @@
     function localFallbackReason(e: unknown): string {
         if (e instanceof CloudStructuringUnavailable) {
             switch (e.reason) {
-                case "signed_out": return "the AI draft needs sign-in, plus the free pilot or the A$49 a month plan (vetnotes.me/pricing)";
-                case "not_pro": return "the AI draft needs the free pilot or the A$49 a month plan (vetnotes.me/pricing)";
+                case "signed_out": return "the AI draft needs sign-in, plus the free pilot or the plan, A$49 a month per vet (vetnotes.me/pricing)";
+                case "not_pro": return "the AI draft needs the free pilot or the plan, A$49 a month per vet (vetnotes.me/pricing)";
                 case "not_configured": return "cloud AI unavailable";
                 case "rate_limited": return "cloud AI busy, try again shortly";
             }

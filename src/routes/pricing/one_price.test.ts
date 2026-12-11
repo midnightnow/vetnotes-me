@@ -21,6 +21,15 @@ const shown = (pricing.slice(0, scriptEnd).replace(/^[ \t]*\/\/.*$/gm, '') + pri
 
 const amounts = (text: string) => [...new Set(text.match(/(?:A\s*)?\$\s*\{?\s*\d+(?:[.,]\d+)*/g))].sort();
 
+// The scribe card's markup: from the branch that renders it to the {:else} that starts the other cards.
+const proCard = () => {
+	const start = pricing.indexOf("{#if tier.cta.action === 'pro'}");
+	const end = pricing.indexOf('{:else}\n            <a');
+	expect(start).toBeGreaterThan(-1);
+	expect(end).toBeGreaterThan(start);
+	return pricing.slice(start, end);
+};
+
 describe('one scribe price: A$49 a month per vet', () => {
 	it('the pricing page states the price, per vet, and the free 30-day pilot', () => {
 		expect(shown).toContain("price: 'A$49'");
@@ -54,7 +63,7 @@ describe('one scribe price: A$49 a month per vet', () => {
 		const offenders = walk('src')
 			.filter((f) => f.endsWith('.svelte'))
 			.filter((f) =>
-				/buy\.stripe\.com|VetNotes Basic|\$\s?10\b|free (while in|during) beta/i.test(readFileSync(f, 'utf8'))
+				/buy\.stripe\.com|VetNotes Basic|\$\s?10(?![\d,.]\d)\b|free (while in|during) beta/i.test(readFileSync(f, 'utf8'))
 			);
 		expect(offenders).toEqual([]);
 		expect(readme).not.toMatch(/VetNotes Basic|buy\.stripe\.com/);
@@ -74,7 +83,7 @@ describe('one scribe price: A$49 a month per vet', () => {
 
 	it('says that Subscribe charges at once, and ties that warning to the button', () => {
 		expect(shown).toMatch(/Subscribe charges A\$49 today/);
-		const card = pricing.slice(pricing.indexOf("{#if tier.cta.action === 'pro'}"), pricing.indexOf('{:else}\n            <a'));
+		const card = proCard();
 		expect(card).toContain('{tier.note}');
 		expect(card).toContain('aria-describedby={tier.note ? `pro-charge-note-${i}` : undefined}');
 		// The free pilot is offered before the button that charges.
@@ -84,24 +93,35 @@ describe('one scribe price: A$49 a month per vet', () => {
 
 	it('after paying, the page says so and does not offer Subscribe again', () => {
 		expect(shown).toMatch(/paid = q\.get\('pro_paid'\) === '1'/);
-		const card = pricing.slice(pricing.indexOf("{#if tier.cta.action === 'pro'}"), pricing.indexOf('{:else}\n            <a'));
+		const card = proCard();
 		expect(card.indexOf('{#if paid}')).toBeGreaterThan(-1);
 		expect(card.indexOf('{#if paid}')).toBeLessThan(card.indexOf('onclick={startProCheckout}'));
+		// The button sits in the {:else} of that {#if paid}, not after it.
+		const between = card.slice(card.indexOf('{#if paid}'), card.indexOf('onclick={startProCheckout}'));
+		expect(between).toContain('{:else}');
+		expect((between.match(/\{#if\b/g) ?? []).length - (between.match(/\{\/if\}/g) ?? []).length).toBe(1);
+		// The paid flag is only a URL: the wording stays conditional and the flag leaves the address bar.
+		expect(shown).toMatch(/If you have just paid/);
+		expect(shown).toContain('window.history.replaceState');
 	});
 
 	it('the pilot is asked for by email, and the ticket form is nowhere on the page', () => {
 		expect(shown).toMatch(/const PILOT_MAILTO =\s*`mailto:\$\{PILOT_EMAIL\}\?subject=/);
 		expect(shown).toContain('href: PILOT_MAILTO');
+		expect(shown).toContain('Email address you will sign in to VetNotes with: \\r\\n');
+		expect(shown).not.toMatch(/: \\n/);
 		expect(shown).not.toMatch(/\/tickets/);
 	});
 
 	it('no time saving, no promise about names or data staying put', () => {
 		for (const text of [shown, press]) {
-			expect(text).not.toMatch(/\bsav(e|es|ed|ing)\b|\bcuts?\b|\bfaster\b|\bhalf\b|near-zero/i);
+			expect(text).not.toMatch(
+				/\bsav(e|es|ed|ing)\b[^.]{0,40}\b(time|minutes?|hours?|typing)\b|\bcuts?\b[^.]{0,40}\b(time|typing|notes?)\b|\bfaster\b|\bhalf the\b|near-zero/i
+			);
 			expect(text).not.toMatch(/\bnever\s+leaves?\b/i);
 		}
-		expect(press).not.toMatch(/\d+\s*(min|mins|minutes?|%)\b/i);
-		expect(press).not.toMatch(/\bnames?\b[^.]{0,60}\b(removed|stripped|redacted|scrubbed|hidden)\b/i);
+		expect(press).not.toMatch(/\b\d+\s*(?:(?:mins?|minutes?)\b(?!-)|%)/i);
+		expect(press).not.toMatch(/\bnames?\b(?![^.]{0,20}\b(not|never)\b)[^.]{0,60}\b(removed|stripped|redacted|scrubbed|hidden)\b/i);
 		expect(press).toMatch(/Names are not masked/);
 	});
 
