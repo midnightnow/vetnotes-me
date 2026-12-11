@@ -1,43 +1,70 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { PAYING_PLANS } from '$lib/constants/plans';
 
 // Owner decision 2026-12-11: the scribe has ONE price, A$49 a month per vet, after a free 30-day
 // pilot set up by hand. These read the source of the public pages so a second price, a "free in
-// beta" plan or the old A$10 payment link cannot come back unnoticed.
+// beta" plan, the old A$10 payment link, a time-saving claim or a promise that names are hidden
+// cannot come back unnoticed.
 const pricing = readFileSync('src/routes/pricing/+page.svelte', 'utf8');
-// The same file without its // comments, so a comment cannot satisfy a check on what is shown.
-const shown = pricing.replace(/^\s*\/\/.*$/gm, '');
 const press = readFileSync('src/routes/press/+page.svelte', 'utf8');
 const editor = readFileSync('src/lib/components/VetNotesEditor.svelte', 'utf8');
 const readme = readFileSync('README.md', 'utf8');
+
+// The pricing page without its comments, so a comment cannot satisfy a check on what is shown.
+// Only the <script> block has // comments; markup lines are left alone.
+const scriptEnd = pricing.indexOf('</script>');
+const shown = (pricing.slice(0, scriptEnd).replace(/^[ \t]*\/\/.*$/gm, '') + pricing.slice(scriptEnd))
+	.replace(/<!--[\s\S]*?-->/g, '')
+	.replace(/\/\*[\s\S]*?\*\//g, '');
+
+const amounts = (text: string) => [...new Set(text.match(/(?:A\s*)?\$\s*\{?\s*\d+(?:[.,]\d+)*/g))].sort();
 
 describe('one scribe price: A$49 a month per vet', () => {
 	it('the pricing page states the price, per vet, and the free 30-day pilot', () => {
 		expect(shown).toContain("price: 'A$49'");
 		expect(shown).toContain("period: 'a month per vet'");
+		expect(shown).toMatch(/<h1[^>]*>The scribe: A\$49 a month per vet<\/h1>/);
 		expect(shown).toMatch(/free 30-day pilot/i);
 		expect(shown).toMatch(/No card/);
 	});
 
-	it('A$49 is the only dollar amount anywhere on the pricing page', () => {
-		expect([...new Set(shown.match(/A?\$\d+(?:\.\d+)?/g))]).toEqual(['A$49']);
+	it('exactly three cards, and the scribe is the only VetNotes plan', () => {
+		expect([...shown.matchAll(/\bname: ['"]([^'"]+)['"]/g)].map((m) => m[1])).toEqual([
+			'VetNotes Pro',
+			'CPD Academy',
+			'VetSorcery Practice OS'
+		]);
 	});
 
-	it('no page sells a cheaper plan or links to a Stripe payment link', () => {
-		for (const text of [pricing, press, readme]) {
-			expect(text).not.toMatch(/A\$10\b/);
-			expect(text).not.toMatch(/VetNotes Basic/);
-			expect(text).not.toMatch(/buy\.stripe\.com/);
-		}
+	it('A$49 is the only amount, however it is written', () => {
+		expect(amounts(shown)).toEqual(['A$49']);
+		expect(shown).not.toMatch(/\bAUD\b|\bdollars?\b/i);
+		expect(amounts(press)).toEqual(['A$49']);
+		// The README also gives the practice system's prices.
+		expect(amounts(readme)).toEqual(['A$100', 'A$199', 'A$49']);
 	});
 
-	it('no page calls the scribe free, or free in beta', () => {
-		for (const text of [pricing, press, readme]) {
-			expect(text).not.toMatch(/free (while in|during) beta/i);
-			expect(text).not.toMatch(/free tier/i);
-			expect(text).not.toMatch(/free to use/i);
+	it('nothing in the app sells Basic, links a Stripe payment link, or says free in beta', () => {
+		const walk = (dir: string): string[] =>
+			readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+				e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]
+			);
+		const offenders = walk('src')
+			.filter((f) => f.endsWith('.svelte'))
+			.filter((f) =>
+				/buy\.stripe\.com|VetNotes Basic|\$\s?10\b|free (while in|during) beta/i.test(readFileSync(f, 'utf8'))
+			);
+		expect(offenders).toEqual([]);
+		expect(readme).not.toMatch(/VetNotes Basic|buy\.stripe\.com/);
+	});
+
+	it('no free plan under another name', () => {
+		for (const text of [shown, press, readme]) {
+			expect(text).not.toMatch(/\bbeta\b/i);
+			expect(text).not.toMatch(/free (tier|forever|plan|version|editor|scribe)|free to use|always free|price: ["']Free["']/i);
 		}
-		expect(pricing).not.toMatch(/price: 'Free'/);
 	});
 
 	it('the unpaid editor is described as keyword rules, never as AI', () => {
@@ -47,27 +74,44 @@ describe('one scribe price: A$49 a month per vet', () => {
 
 	it('says that Subscribe charges at once, and ties that warning to the button', () => {
 		expect(shown).toMatch(/Subscribe charges A\$49 today/);
-		const card = pricing.slice(pricing.indexOf("{#if tier.cta.action === 'pro'}"), pricing.indexOf('{:else}'));
+		const card = pricing.slice(pricing.indexOf("{#if tier.cta.action === 'pro'}"), pricing.indexOf('{:else}\n            <a'));
 		expect(card).toContain('{tier.note}');
-		expect(card).toContain("aria-describedby={tier.note ? 'pro-charge-note' : undefined}");
+		expect(card).toContain('aria-describedby={tier.note ? `pro-charge-note-${i}` : undefined}');
 		// The free pilot is offered before the button that charges.
 		expect(card.indexOf('{tier.secondary.label}')).toBeGreaterThan(-1);
 		expect(card.indexOf('{tier.secondary.label}')).toBeLessThan(card.indexOf('onclick={startProCheckout}'));
 	});
 
-	it('the pilot is asked for by email, not through the ticket form the database refuses', () => {
-		expect(shown).toContain('href: PILOT_MAILTO');
-		expect(shown).not.toMatch(/href="\/tickets"|href: '\/tickets'/);
+	it('after paying, the page says so and does not offer Subscribe again', () => {
+		expect(shown).toMatch(/paid = q\.get\('pro_paid'\) === '1'/);
+		const card = pricing.slice(pricing.indexOf("{#if tier.cta.action === 'pro'}"), pricing.indexOf('{:else}\n            <a'));
+		expect(card.indexOf('{#if paid}')).toBeGreaterThan(-1);
+		expect(card.indexOf('{#if paid}')).toBeLessThan(card.indexOf('onclick={startProCheckout}'));
 	});
 
-	it('no time-saving claim and no promise that names are hidden', () => {
-		expect(press).not.toMatch(/8 minutes|near-zero/i);
-		expect(press).not.toMatch(/never\s+leaves the device/i);
+	it('the pilot is asked for by email, and the ticket form is nowhere on the page', () => {
+		expect(shown).toMatch(/const PILOT_MAILTO =\s*`mailto:\$\{PILOT_EMAIL\}\?subject=/);
+		expect(shown).toContain('href: PILOT_MAILTO');
+		expect(shown).not.toMatch(/\/tickets/);
+	});
+
+	it('no time saving, no promise about names or data staying put', () => {
+		for (const text of [shown, press]) {
+			expect(text).not.toMatch(/\bsav(e|es|ed|ing)\b|\bcuts?\b|\bfaster\b|\bhalf\b|near-zero/i);
+			expect(text).not.toMatch(/\bnever\s+leaves?\b/i);
+		}
+		expect(press).not.toMatch(/\d+\s*(min|mins|minutes?|%)\b/i);
+		expect(press).not.toMatch(/\bnames?\b[^.]{0,60}\b(removed|stripped|redacted|scrubbed|hidden)\b/i);
 		expect(press).toMatch(/Names are not masked/);
 	});
 
-	it('the upgrade button in the editor goes to this site\'s pricing page', () => {
+	it("the upgrade button in the editor goes to this site's pricing page", () => {
 		expect(editor).toContain('const UPGRADE_URL = "/pricing";');
 		expect(editor).not.toMatch(/vetsorcery\.com\/pricing/);
+	});
+
+	it('a vet already paying for Basic keeps access', () => {
+		expect(PAYING_PLANS.has('vetnotes_basic')).toBe(true);
+		expect(PAYING_PLANS.has('vetnotes')).toBe(true);
 	});
 });

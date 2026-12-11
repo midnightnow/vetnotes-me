@@ -13,7 +13,7 @@
 
     const features = [
         { name: 'Voice-to-SOAP', desc: 'Speak naturally during consult — AI structures into SOAP format automatically' },
-        { name: 'PII Redaction', desc: 'Phone numbers, email addresses and street addresses are masked in the browser before the transcript text goes to the AI' },
+        { name: 'PII Redaction', desc: 'Phone numbers, email addresses and street addresses in common written formats are masked in the browser before the transcript text goes to the AI. It is pattern matching and misses some' },
         { name: 'Template Library', desc: 'Species-specific templates for wellness, dental, surgical, emergency, and exotic consults' },
         { name: 'Shorthand Engine', desc: 'Veterinary abbreviation expansion — type "hge" and get full clinical terminology' },
         { name: 'Billing Tray', desc: 'Volatile billing suggestions generated from clinical content in real-time' },
@@ -80,9 +80,12 @@
                 <div class="p-6 bg-slate-900 border border-slate-800 rounded-xl">
                     <div class="text-[10px] uppercase tracking-widest font-semibold text-emerald-400 mb-2">Privacy</div>
                     <p class="text-gray-300 text-sm leading-relaxed">
-                        Phone numbers, email addresses and street addresses are masked in the browser before the
-                        transcript text is sent for AI structuring. Names are not masked. Speech-to-text is done
-                        by the browser's own speech service, which receives the audio.
+                        Phone numbers, email addresses and street addresses in common written formats are masked
+                        in the browser before the transcript text is sent for AI structuring. Names are not masked,
+                        and the pattern matching misses some numbers and addresses. Speech-to-text is done by the
+                        browser's own speech service, which receives the audio. If you add your own Gemini API key,
+                        the text goes from your browser straight to Google under your own key and Google's terms
+                        for that key.
                     </p>
                 </div>
                 <div class="p-6 bg-slate-900 border border-slate-800 rounded-xl">
@@ -120,8 +123,9 @@
                 </div>
                 <div class="p-5 border-l-4 border-emerald-500 bg-emerald-950/30 rounded-r-xl">
                     <p class="text-gray-200 font-medium italic text-sm">
-                        "Phone numbers, emails and street addresses are masked in the browser before the text
-                        goes to the AI. The vet checks every draft before copying it across."
+                        "Common formats of phone numbers, emails and street addresses are masked in the browser
+                        before the text goes to the AI. Names are not, and the masking misses some. The draft is
+                        for the vet to check before copying it across."
                     </p>
                 </div>
             </div>

@@ -335,8 +335,8 @@
     function localFallbackReason(e: unknown): string {
         if (e instanceof CloudStructuringUnavailable) {
             switch (e.reason) {
-                case "signed_out": return "the AI draft needs sign-in and a pilot or plan (see Pricing)";
-                case "not_pro": return "the AI draft needs a pilot or plan, A$49 a month per vet (see Pricing)";
+                case "signed_out": return "the AI draft needs sign-in, plus the free pilot or the A$49 a month plan (vetnotes.me/pricing)";
+                case "not_pro": return "the AI draft needs the free pilot or the A$49 a month plan (vetnotes.me/pricing)";
                 case "not_configured": return "cloud AI unavailable";
                 case "rate_limited": return "cloud AI busy, try again shortly";
             }
@@ -640,9 +640,6 @@
                                         {template.name}
                                     </button>
                                 {/each}
-                                {#if !$isPro}
-                                    <p class="text-[9px] text-blue-400/60 px-3 pt-2 pb-1 border-t border-white/5 mt-1">More with a pilot or plan</p>
-                                {/if}
                             </div>
                         {/if}
                     </div>

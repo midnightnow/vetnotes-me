@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+
   // One price for the scribe (owner decision 2026-12-11): A$49 a month per vet,
   // after a free 30-day pilot that a vet sets up by hand
   // (scripts/ops/pilot-pro-grant.mjs). There is no cheaper tier on this page and
@@ -24,6 +26,17 @@
   // vetsorcery.com; we link rather than mirror them.
   let proBusy = $state(false);
   let proError = $state('');
+
+  // Stripe sends the vet back here with ?pro_paid=1 or ?pro_cancelled=1. Checkout
+  // has no guard against a second subscription, so once paid the page says so
+  // and takes the Subscribe button away instead of offering it again.
+  let paid = $state(false);
+  let cancelled = $state(false);
+  onMount(() => {
+    const q = new URLSearchParams(window.location.search);
+    paid = q.get('pro_paid') === '1';
+    cancelled = q.get('pro_cancelled') === '1';
+  });
 
   async function startProCheckout() {
     proBusy = true;
@@ -61,7 +74,7 @@
   const PILOT_EMAIL = 'hello@aiva.vet';
   const PILOT_MAILTO =
     `mailto:${PILOT_EMAIL}?subject=${encodeURIComponent('Free 30-day scribe pilot')}` +
-    `&body=${encodeURIComponent('Clinic: \nVet: \nMobile: \nBest time for a call: \n')}`;
+    `&body=${encodeURIComponent('Clinic: \r\nVet: \r\nMobile: \r\nGoogle address you will sign in to VetNotes with: \r\nBest time for a call: \r\n')}`;
 
   const tiers = [
     {
@@ -77,7 +90,7 @@
       ],
       cta: { label: 'Subscribe: A$49 a month', action: 'pro' },
       secondary: { label: 'Ask for the free 30 days', href: PILOT_MAILTO },
-      note: 'Already had your free 30 days? Subscribe charges A$49 today, for the account you are signed in with: one vet. There is no free month this way.',
+      note: 'Subscribe charges A$49 today. There is no free month this way: for the free 30 days use the button above. The charge is for the account you sign in with: one vet.',
       highlight: true
     },
     {
@@ -133,8 +146,19 @@
       </p>
     </div>
 
+    {#if paid}
+      <p role="status" class="max-w-2xl mx-auto mb-8 rounded-xl border border-emerald-300 bg-emerald-50 px-5 py-4 text-sm text-emerald-900 text-center">
+        Thank you. Your payment went through, so do not subscribe again. The AI draft is for the
+        account you paid with: reload the editor to use it. If it still says keyword rules, email {PILOT_EMAIL}.
+      </p>
+    {:else if cancelled}
+      <p role="status" class="max-w-2xl mx-auto mb-8 rounded-xl border border-slate-300 bg-white px-5 py-4 text-sm text-slate-700 text-center">
+        Checkout was cancelled. Nothing was charged.
+      </p>
+    {/if}
+
     <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {#each tiers as tier}
+      {#each tiers as tier, i}
         <div
           class="bg-white rounded-2xl border p-8 flex flex-col {tier.highlight
             ? 'border-blue-500 shadow-lg shadow-blue-100 ring-1 ring-blue-500'
@@ -162,33 +186,40 @@
               {#if tier.secondary}
                 <a
                   href={tier.secondary.href}
+                  aria-describedby={`pilot-how-${i}`}
                   class="block w-full text-center px-4 py-3 rounded-xl font-semibold transition-colors bg-blue-600 text-white hover:bg-blue-700"
                 >
                   {tier.secondary.label}
                 </a>
-                <p class="text-sm text-slate-700 text-center">
-                  Email your clinic name and mobile number to
-                  <a href={tier.secondary.href} class="text-blue-600 hover:underline">{PILOT_EMAIL}</a>.
-                  The vet who built it phones you to set it up.
+                <p id={`pilot-how-${i}`} class="text-sm text-slate-700 text-center">
+                  For clinics in Australia. The button opens an email to
+                  <span class="font-semibold select-all">{PILOT_EMAIL}</span>: send your clinic name and
+                  mobile number, and the vet who built it phones you to set it up.
                 </p>
               {/if}
-              <div class="pt-4 mt-4 border-t border-slate-200 space-y-2">
-                {#if tier.note}
-                  <p id="pro-charge-note" class="text-sm text-slate-700 text-center">{tier.note}</p>
-                {/if}
-                <button
-                  type="button"
-                  onclick={startProCheckout}
-                  disabled={proBusy}
-                  aria-describedby={tier.note ? 'pro-charge-note' : undefined}
-                  class="block w-full text-center px-4 py-2.5 rounded-xl font-medium transition-colors text-slate-700 border border-slate-300 hover:bg-slate-100 disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  {proBusy ? 'Starting checkout…' : tier.cta.label}
-                </button>
-                {#if proError}
-                  <p class="text-sm text-red-600 text-center">{proError}</p>
-                {/if}
-              </div>
+              {#if paid}
+                <p class="pt-4 mt-4 border-t border-slate-200 text-sm text-slate-700 text-center">
+                  You have paid. There is nothing more to do here.
+                </p>
+              {:else}
+                <div class="pt-4 mt-4 border-t border-slate-200 space-y-2">
+                  {#if tier.note}
+                    <p id={`pro-charge-note-${i}`} class="text-sm text-slate-700 text-center">{tier.note}</p>
+                  {/if}
+                  <button
+                    type="button"
+                    onclick={startProCheckout}
+                    disabled={proBusy}
+                    aria-describedby={tier.note ? `pro-charge-note-${i}` : undefined}
+                    class="block w-full text-center px-4 py-2.5 rounded-xl font-medium transition-colors text-slate-700 border border-slate-300 hover:bg-slate-100 disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    {proBusy ? 'Starting checkout…' : tier.cta.label}
+                  </button>
+                  {#if proError}
+                    <p class="text-sm text-red-600 text-center">{proError}</p>
+                  {/if}
+                </div>
+              {/if}
             {:else}
             <a
               href={tier.cta.href}
@@ -218,8 +249,9 @@
 
     <p class="text-center text-sm text-slate-600 mt-10 max-w-2xl mx-auto">
       You can <a href="/" class="text-blue-600 hover:underline">open the editor</a> without an account
-      or a plan. Without a plan or a pilot it drafts the note with keyword rules, not AI, unless you add
-      your own Gemini API key in Settings. That is not the AI draft the pilot gives you.
+      or a plan. Without a pilot or a plan it drafts the note with keyword rules, not AI. That is not the
+      AI draft the pilot gives you. If you add your own Gemini API key in Settings, the draft is made by
+      Google under your own key and Google's terms for that key.
     </p>
 
     <p class="text-center text-sm text-slate-500 mt-4">

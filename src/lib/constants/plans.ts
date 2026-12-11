@@ -35,11 +35,11 @@ export const PAYING_PLANS: ReadonlySet<string> = new Set([
 	'enterprise',
 	'internal_test',
 	// Notes-only plans. One is sold: A$49 VetNotes Pro ('vetnotes'). 'vetnotes_basic'
-	// (A$10 Payment Link plink_1U36YzQtktamRZKgnIiZQygK) has not been offered on the
-	// site since 2026-12-11 and stays here only so anyone who already pays is not
-	// cut off. Paying HERE (they bought the scribe) but deliberately NOT in
+	// (A$10 Payment Link plink_1U36YzQtktamRZKgnIiZQygK) is no longer offered on the
+	// site (removed by fix/pricing-one-scribe-price, 2026-12) and stays here only so
+	// anyone who already pays is not cut off; one_price.test.ts holds that. Paying HERE (they bought the scribe) but deliberately NOT in
 	// vetsorcery-core's PAYING_PLANS — a $49 Notes subscription must not unlock
-	// the $199+ practice OS. planVocabulary.test.ts encodes this split.
+	// the $199+ practice OS. vetsorcery-core's planVocabulary.test.ts encodes this split.
 	'vetnotes',
 	'vetnotes_basic'
 ]);

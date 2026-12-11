@@ -29,8 +29,13 @@ RxWorks, IDEXX Neo or other PMS. For those, copy the note across.
   audio to its vendor's speech service (Google or Microsoft). It is **not** transcribed on your
   device, and VetNotes cannot redact it before that happens.
 - **PII redaction** (`src/lib/utils/redactor.ts`) runs in the browser on the *transcript text*,
-  masking phone numbers, email addresses and street addresses before the text is sent for cloud
-  structuring. Names are **not** masked: the editor does not turn that option on.
+  masking phone numbers, email addresses and street addresses in common written formats before the
+  text is structured (all three paths). It is pattern matching and misses some, for example an
+  eight-digit landline with no area code or a two-word street name. Names are **not** masked: the
+  editor does not turn that option on.
+- **Your own Gemini key** (Settings) sends the redacted transcript from the browser straight to
+  Google's Gemini API under your key and Google's terms for that key. It does not pass through the
+  VetNotes server.
 - **Cloud SOAP structuring** (paid plan or pilot) sends the redacted transcript to the VetNotes server
   (`/api/soap/structure`), which calls Google Vertex AI (Gemini). No AI key is shipped in the browser.
 - **Local structuring** (no plan, or whenever the cloud path is unavailable) uses keyword rules in
