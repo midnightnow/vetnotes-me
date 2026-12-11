@@ -15,7 +15,8 @@ The code is open source (MIT). The hosted app runs at **[vetnotes.me](https://ve
 | **[VetSorcery](https://vetsorcery.com)** | From A$199/mo for the first vet, A$100 per additional vet | The full practice-management system. VetNotes Pro is included. |
 
 The editor also opens without an account or a plan. It then structures notes locally with keyword
-rules, not AI. That is not a plan and it is not sold.
+rules, not AI, unless you paste your own Gemini API key in Settings. That is not a plan and it is not
+sold.
 
 "Sync to your practice system" means **VetSorcery**. There is no direct integration with ezyVet,
 RxWorks, IDEXX Neo or other PMS. For those, copy the note across.
@@ -28,7 +29,8 @@ RxWorks, IDEXX Neo or other PMS. For those, copy the note across.
   audio to its vendor's speech service (Google or Microsoft). It is **not** transcribed on your
   device, and VetNotes cannot redact it before that happens.
 - **PII redaction** (`src/lib/utils/redactor.ts`) runs in the browser on the *transcript text*,
-  scrubbing client names, phone numbers and addresses before the text is sent for cloud structuring.
+  masking phone numbers, email addresses and street addresses before the text is sent for cloud
+  structuring. Names are **not** masked: the editor does not turn that option on.
 - **Cloud SOAP structuring** (paid plan or pilot) sends the redacted transcript to the VetNotes server
   (`/api/soap/structure`), which calls Google Vertex AI (Gemini). No AI key is shipped in the browser.
 - **Local structuring** (no plan, or whenever the cloud path is unavailable) uses keyword rules in

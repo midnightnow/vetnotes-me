@@ -13,17 +13,17 @@
 
     const features = [
         { name: 'Voice-to-SOAP', desc: 'Speak naturally during consult — AI structures into SOAP format automatically' },
-        { name: 'PII Redaction', desc: 'Client personal information redacted locally before any cloud processing' },
+        { name: 'PII Redaction', desc: 'Phone numbers, email addresses and street addresses are masked in the browser before the transcript text goes to the AI' },
         { name: 'Template Library', desc: 'Species-specific templates for wellness, dental, surgical, emergency, and exotic consults' },
         { name: 'Shorthand Engine', desc: 'Veterinary abbreviation expansion — type "hge" and get full clinical terminology' },
         { name: 'Billing Tray', desc: 'Volatile billing suggestions generated from clinical content in real-time' },
-        { name: 'VetSorcery Sync', desc: 'Push completed notes directly to VetSorcery patient records (Pro tier)' },
+        { name: 'VetSorcery Sync', desc: 'Send a note to VetSorcery patient records, if your clinic uses VetSorcery' },
     ];
 </script>
 
 <svelte:head>
     <title>Press & Media — VetNotes</title>
-    <meta name="description" content="Press kit and media resources for VetNotes — the AI-powered veterinary clinical documentation tool. Voice-to-SOAP notes with local PII redaction." />
+    <meta name="description" content="Press kit and media resources for VetNotes — the AI-powered veterinary clinical documentation tool. Voice-to-SOAP draft notes that the vet checks." />
 </svelte:head>
 
 <div class="min-h-screen bg-slate-950 text-gray-100">
@@ -65,22 +65,24 @@
                 <div class="p-6 bg-slate-900 border border-slate-800 rounded-xl">
                     <div class="text-[10px] uppercase tracking-widest font-semibold text-emerald-400 mb-2">What It Is</div>
                     <p class="text-gray-300 text-sm leading-relaxed">
-                        AI-powered voice-to-SOAP clinical documentation for veterinarians. Speak naturally during 
-                        a consult and get structured medical records — no typing, no templates to fill.
+                        AI-assisted voice-to-SOAP clinical documentation for veterinarians. Talk through
+                        the consult and get a draft SOAP note to check and copy into your own practice system.
                     </p>
                 </div>
                 <div class="p-6 bg-slate-900 border border-slate-800 rounded-xl">
                     <div class="text-[10px] uppercase tracking-widest font-semibold text-emerald-400 mb-2">Pricing</div>
                     <p class="text-gray-300 text-sm leading-relaxed">
-                        A$49 a month per vet, after a free 30-day pilot that a vet sets up with you.
-                        Without a plan the editor still opens, and drafts with keyword rules instead of AI.
+                        A$49 a month per vet, after a free 30-day pilot that the vet who built it sets up with
+                        you. No card for the pilot. Without a plan the editor still opens, and drafts with keyword
+                        rules instead of AI unless you add your own Gemini API key.
                     </p>
                 </div>
                 <div class="p-6 bg-slate-900 border border-slate-800 rounded-xl">
                     <div class="text-[10px] uppercase tracking-widest font-semibold text-emerald-400 mb-2">Privacy</div>
                     <p class="text-gray-300 text-sm leading-relaxed">
-                        PII redaction runs locally in the browser before any data leaves the device. 
-                        Client names, addresses, and phone numbers are stripped before cloud processing.
+                        Phone numbers, email addresses and street addresses are masked in the browser before the
+                        transcript text is sent for AI structuring. Names are not masked. Speech-to-text is done
+                        by the browser's own speech service, which receives the audio.
                     </p>
                 </div>
                 <div class="p-6 bg-slate-900 border border-slate-800 rounded-xl">
@@ -112,14 +114,14 @@
             <div class="space-y-4">
                 <div class="p-5 border-l-4 border-emerald-500 bg-emerald-950/30 rounded-r-xl">
                     <p class="text-gray-200 font-medium italic text-sm">
-                        "VetNotes cuts clinical documentation time from 8 minutes per consult to near-zero — 
-                        just speak naturally and the AI structures your notes."
+                        "You talk through the consult and VetNotes drafts the SOAP note. You check it, then
+                        paste it into your own practice system."
                     </p>
                 </div>
                 <div class="p-5 border-l-4 border-emerald-500 bg-emerald-950/30 rounded-r-xl">
                     <p class="text-gray-200 font-medium italic text-sm">
-                        "Privacy-first by design. PII redaction happens in the browser — client data never 
-                        leaves the device unprotected."
+                        "Phone numbers, emails and street addresses are masked in the browser before the text
+                        goes to the AI. The vet checks every draft before copying it across."
                     </p>
                 </div>
             </div>

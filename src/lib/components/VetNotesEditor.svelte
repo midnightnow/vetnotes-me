@@ -335,8 +335,8 @@
     function localFallbackReason(e: unknown): string {
         if (e instanceof CloudStructuringUnavailable) {
             switch (e.reason) {
-                case "signed_out": return "sign in for cloud AI";
-                case "not_pro": return "cloud AI is part of Pro";
+                case "signed_out": return "the AI draft needs sign-in and a pilot or plan (see Pricing)";
+                case "not_pro": return "the AI draft needs a pilot or plan, A$49 a month per vet (see Pricing)";
                 case "not_configured": return "cloud AI unavailable";
                 case "rate_limited": return "cloud AI busy, try again shortly";
             }
@@ -480,7 +480,8 @@
 
 <div class={$theme === "nightshift" ? "nightshift" : "daylight"}>
 <div class="max-w-6xl mx-auto px-6 py-8">
-    <header class="flex justify-between items-center mb-8 border-b border-white/5 pb-6">
+    <!-- Wraps on a phone: at 375 px the sign-in button used to sit off the right edge. -->
+    <header class="flex flex-wrap justify-between items-center gap-y-3 mb-8 border-b border-white/5 pb-6">
         <div class="flex items-center space-x-4">
             <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center shadow-lg">
                 <span class="text-white font-bold">VN</span>
@@ -495,7 +496,7 @@
             </div>
         </div>
 
-        <div class="flex items-center space-x-4">
+        <div class="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 ml-auto">
             <button
                 class="text-white/40 hover:text-white transition-colors"
                 aria-label={$theme === "nightshift" ? "Switch to Daylight theme" : "Switch to Night Shift theme"}
@@ -640,7 +641,7 @@
                                     </button>
                                 {/each}
                                 {#if !$isPro}
-                                    <p class="text-[9px] text-blue-400/60 px-3 pt-2 pb-1 border-t border-white/5 mt-1">More in Pro tier</p>
+                                    <p class="text-[9px] text-blue-400/60 px-3 pt-2 pb-1 border-t border-white/5 mt-1">More with a pilot or plan</p>
                                 {/if}
                             </div>
                         {/if}

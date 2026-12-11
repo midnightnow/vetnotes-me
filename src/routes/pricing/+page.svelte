@@ -6,8 +6,14 @@
   // drafts with keyword rules, not AI, and the page says so in a sentence below
   // the cards instead of listing it as a plan.
   //
-  // Only the cloud AI note is gated by the paid plan (/api/soap/structure), so
-  // the card lists that and nothing that the unpaid editor also does.
+  // Only the cloud AI note is gated by the paid plan (/api/soap/structure). Copying
+  // the draft and sending it to VetSorcery need no plan; they stay on the card
+  // because they are what a vet does with the draft.
+  //
+  // The pilot is asked for by email, not through /tickets: that page writes to
+  // Firestore from the browser and the rules refuse every client create, so a
+  // ticket cannot be filed. The pilot button comes first and Subscribe second,
+  // because Subscribe charges at once.
   //
   // The Subscribe button posts to /api/pro/checkout (Stripe price
   // `VETNOTES_PRO_PRICE_ID`), which charges at once: no trial is set there. It
@@ -50,21 +56,28 @@
     }
   }
 
+  // The address is already published on /press. The request is the vet's own
+  // email from their own mail app; nothing is sent by this site.
+  const PILOT_EMAIL = 'hello@aiva.vet';
+  const PILOT_MAILTO =
+    `mailto:${PILOT_EMAIL}?subject=${encodeURIComponent('Free 30-day scribe pilot')}` +
+    `&body=${encodeURIComponent('Clinic: \nVet: \nMobile: \nBest time for a call: \n')}`;
+
   const tiers = [
     {
       name: 'VetNotes Pro',
       price: 'A$49',
       period: 'a month per vet',
-      tagline: 'The scribe. Free 30-day pilot first, set up with you by a vet. No card.',
+      tagline: 'The scribe. Free 30-day pilot first, set up with you by the vet who built it. No card.',
       features: [
         'AI drafts the SOAP note from what you say in the consult',
         'You check the draft, then copy it into your own practice system',
         'Send notes to VetSorcery, if your clinic uses it',
-        'After the pilot: A$49 a month per vet, or you stop'
+        'The free 30 days end by themselves. Nothing is charged unless you then subscribe'
       ],
-      cta: { label: 'Subscribe', action: 'pro' },
-      secondary: { label: 'Ask for a free pilot', href: '/tickets' },
-      note: 'Subscribe charges A$49 today. For the free pilot, ask first.',
+      cta: { label: 'Subscribe: A$49 a month', action: 'pro' },
+      secondary: { label: 'Ask for the free 30 days', href: PILOT_MAILTO },
+      note: 'Already had your free 30 days? Subscribe charges A$49 today, for the account you are signed in with: one vet. There is no free month this way.',
       highlight: true
     },
     {
@@ -106,17 +119,17 @@
   <title>Pricing | VetNotes</title>
   <meta
     name="description"
-    content="The VetNotes scribe is A$49 a month per vet, after a free 30-day pilot. CPD Academy cases are free. Practice-management plans are on vetsorcery.com."
+    content="The VetNotes scribe is A$49 a month per vet, after a free 30-day pilot with no card. CPD Academy cases are free. Practice-management plans are on vetsorcery.com."
   />
 </svelte:head>
 
 <div class="min-h-screen bg-slate-50 py-16 px-4">
   <div class="max-w-6xl mx-auto">
     <div class="text-center mb-12">
-      <h1 class="text-4xl font-extrabold text-slate-900 mb-3">Simple, honest pricing</h1>
+      <h1 class="text-4xl font-extrabold text-slate-900 mb-3">The scribe: A$49 a month per vet</h1>
       <p class="text-lg text-slate-600 max-w-2xl mx-auto">
-        The VetNotes scribe is A$49 a month per vet, after a free 30-day pilot that a vet
-        sets up with you. No card for the pilot.
+        Free for 30 days first, set up with you by the vet who built it. No card.
+        After that it is A$49 a month per vet, or you stop.
       </p>
     </div>
 
@@ -146,28 +159,36 @@
 
           <div class="space-y-2">
             {#if tier.cta.action === 'pro'}
-              <button
-                type="button"
-                onclick={startProCheckout}
-                disabled={proBusy}
-                class="block w-full text-center px-4 py-2.5 rounded-xl font-semibold transition-colors bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {proBusy ? 'Starting checkout…' : tier.cta.label}
-              </button>
-              {#if proError}
-                <p class="text-sm text-red-600 text-center">{proError}</p>
-              {/if}
               {#if tier.secondary}
                 <a
                   href={tier.secondary.href}
-                  class="block w-full text-center px-4 py-2.5 rounded-xl font-medium text-slate-700 border border-slate-300 hover:bg-slate-100 transition-colors"
+                  class="block w-full text-center px-4 py-3 rounded-xl font-semibold transition-colors bg-blue-600 text-white hover:bg-blue-700"
                 >
                   {tier.secondary.label}
                 </a>
+                <p class="text-sm text-slate-700 text-center">
+                  Email your clinic name and mobile number to
+                  <a href={tier.secondary.href} class="text-blue-600 hover:underline">{PILOT_EMAIL}</a>.
+                  The vet who built it phones you to set it up.
+                </p>
               {/if}
-              {#if tier.note}
-                <p class="text-xs text-slate-500 text-center">{tier.note}</p>
-              {/if}
+              <div class="pt-4 mt-4 border-t border-slate-200 space-y-2">
+                {#if tier.note}
+                  <p id="pro-charge-note" class="text-sm text-slate-700 text-center">{tier.note}</p>
+                {/if}
+                <button
+                  type="button"
+                  onclick={startProCheckout}
+                  disabled={proBusy}
+                  aria-describedby={tier.note ? 'pro-charge-note' : undefined}
+                  class="block w-full text-center px-4 py-2.5 rounded-xl font-medium transition-colors text-slate-700 border border-slate-300 hover:bg-slate-100 disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {proBusy ? 'Starting checkout…' : tier.cta.label}
+                </button>
+                {#if proError}
+                  <p class="text-sm text-red-600 text-center">{proError}</p>
+                {/if}
+              </div>
             {:else}
             <a
               href={tier.cta.href}
@@ -197,12 +218,12 @@
 
     <p class="text-center text-sm text-slate-600 mt-10 max-w-2xl mx-auto">
       You can <a href="/" class="text-blue-600 hover:underline">open the editor</a> without an account
-      or a plan. Without a plan or a pilot it drafts the note with keyword rules, not AI.
+      or a plan. Without a plan or a pilot it drafts the note with keyword rules, not AI, unless you add
+      your own Gemini API key in Settings. That is not the AI draft the pilot gives you.
     </p>
 
-    <p class="text-center text-sm text-slate-400 mt-4">
-      Questions? <a href="/tickets" class="text-blue-600 hover:underline">Open a support ticket</a>
-      — a real person reads every one.
+    <p class="text-center text-sm text-slate-500 mt-4">
+      Questions? Email <a href="mailto:{PILOT_EMAIL}" class="text-blue-600 hover:underline">{PILOT_EMAIL}</a>.
     </p>
   </div>
 </div>
