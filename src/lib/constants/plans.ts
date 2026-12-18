@@ -34,10 +34,12 @@ export const PAYING_PLANS: ReadonlySet<string> = new Set([
 	'pro',
 	'enterprise',
 	'internal_test',
-	// Notes-only tiers (aiva.vet/notes Payment Links, 2026-08-11): $49 Pro and
-	// $10 Basic. Paying HERE (they bought the scribe) but deliberately NOT in
+	// Notes-only plans. One is sold: A$49 VetNotes Pro ('vetnotes'). 'vetnotes_basic'
+	// (A$10 Payment Link plink_1U36YzQtktamRZKgnIiZQygK) is no longer offered on the
+	// site (removed by fix/pricing-one-scribe-price, 2026-12) and stays here only so
+	// anyone who already pays is not cut off; one_price.test.ts holds that. Paying HERE (they bought the scribe) but deliberately NOT in
 	// vetsorcery-core's PAYING_PLANS — a $49 Notes subscription must not unlock
-	// the $199+ practice OS. planVocabulary.test.ts encodes this split.
+	// the $199+ practice OS. vetsorcery-core's planVocabulary.test.ts encodes this split.
 	'vetnotes',
 	'vetnotes_basic'
 ]);
