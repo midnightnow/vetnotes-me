@@ -96,9 +96,9 @@ describe('one scribe price: A$49 a month per vet', () => {
 		const card = proCard();
 		expect(card.indexOf('{#if paid}')).toBeGreaterThan(-1);
 		expect(card.indexOf('{#if paid}')).toBeLessThan(card.indexOf('onclick={startProCheckout}'));
-		// The button sits in the {:else} of that {#if paid}, not after it.
+		// The button sits in the else branch of that {#if paid} (now {:else if SUBSCRIBE_OPEN}), not after it.
 		const between = card.slice(card.indexOf('{#if paid}'), card.indexOf('onclick={startProCheckout}'));
-		expect(between).toContain('{:else}');
+		expect(between).toContain('{:else if SUBSCRIBE_OPEN}');
 		expect((between.match(/\{#if\b/g) ?? []).length - (between.match(/\{\/if\}/g) ?? []).length).toBe(1);
 		// The paid flag is only a URL: the wording stays conditional and the flag leaves the address bar.
 		expect(shown).toMatch(/If you have just paid/);
@@ -133,5 +133,12 @@ describe('one scribe price: A$49 a month per vet', () => {
 	it('a vet already paying for Basic keeps access', () => {
 		expect(PAYING_PLANS.has('vetnotes_basic')).toBe(true);
 		expect(PAYING_PLANS.has('vetnotes')).toBe(true);
+	});
+
+	it('hides Subscribe until terms are approved: only the free pilot is offered', () => {
+		expect(pricing).toMatch(/const SUBSCRIBE_OPEN = false;/);
+		const card = proCard();
+		expect(card).toMatch(/\{:else if SUBSCRIBE_OPEN\}/);
+		expect(card.indexOf('{:else if SUBSCRIBE_OPEN}')).toBeLessThan(card.indexOf('onclick={startProCheckout}'));
 	});
 });

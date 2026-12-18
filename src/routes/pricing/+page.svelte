@@ -79,6 +79,11 @@
     `mailto:${PILOT_EMAIL}?subject=${encodeURIComponent('Free 30-day scribe pilot')}` +
     `&body=${encodeURIComponent('Clinic: \r\nVet: \r\nMobile: \r\nEmail address you will sign in to VetNotes with: \r\nBest time for a call: \r\n')}`;
 
+  // Subscribe stays hidden until the owner has approved terms, privacy and a refund policy and
+  // switched on the Stripe Customer Portal for cancelling (owner, 2026-12-18). Until then the only
+  // way in is the free 30-day pilot, set up by hand. Flip this to true to show Subscribe again.
+  const SUBSCRIBE_OPEN = false;
+
   const tiers = [
     {
       name: 'VetNotes Pro',
@@ -206,7 +211,7 @@
                 <p class="text-sm text-slate-700 text-center">
                   Just paid? There is nothing more to do here.
                 </p>
-              {:else}
+              {:else if SUBSCRIBE_OPEN}
                 <div class="pt-4 mt-4 border-t border-slate-200 space-y-2">
                   {#if tier.note}
                     <p id={`pro-charge-note-${i}`} class="text-sm text-slate-700 text-center">{tier.note}</p>
