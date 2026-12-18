@@ -257,7 +257,7 @@ export const CONSULTS: Consult[] = [
 		facts: [
 			fact('2 year old', /(?<![\d.])2[\s-]*(?:y|yr|yo|year)/i),
 			fact('Cavoodle', /cavoodle|cavapoo/i),
-			fact('scratching right ear for a week', /scratch|prurit/i, /right/i, /1[\s-]*(?:w\b|wk|week)|a week|7[\s-]*(?:d\b|days?)/i),
+			fact('scratching right ear for a week', /scratch|prurit/i, /right|\bAD\b/, /1[\s-]*(?:w\b|wk|week)|a week|7[\s-]*(?:d\b|days?)/i),
 			fact('right canal red', /red\b|erythem/i),
 			fact('brown discharge', /brown/i, /discharge|exudate/i),
 			fact('left ear normal', /(?:left ear|left|\bAS\b)[^.\n;]{0,30}(?:normal|\bNAD\b|\bWNL\b|unremarkable)|(?:normal|unremarkable) left ear/i),
