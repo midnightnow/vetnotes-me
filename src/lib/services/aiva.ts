@@ -90,6 +90,9 @@ async function structureViaGemini(transcript: string): Promise<SOAPNote> {
     }
 }
 
+// Every capture below ends at a full stop that is not a decimal point: "(?:\.(?!\d)|$)".
+// It used to end at any ".", so "weight today 3.8 kilos" was written as "weight today 3."
+// (found in the 2026-12-18 invented-facts test) — a wrong number in a medical record.
 export function structureLocally(transcript: string): SOAPNote {
     return {
         subjective: extractSubjective(transcript),
@@ -102,9 +105,9 @@ export function structureLocally(transcript: string): SOAPNote {
 
 function extractSubjective(text: string): string {
     const patterns = [
-        /(?:owner|client)\s+(?:reports?|states?|says?|noted?)\s+(.+?)(?:\.|$)/gi,
-        /(?:presented?|came in)\s+(?:for|with)\s+(.+?)(?:\.|$)/gi,
-        /history\s+of\s+(.+?)(?:\.|$)/gi
+        /(?:owner|client)\s+(?:reports?|states?|says?|noted?)\s+(.+?)(?:\.(?!\d)|$)/gi,
+        /(?:presented?|came in)\s+(?:for|with)\s+(.+?)(?:\.(?!\d)|$)/gi,
+        /history\s+of\s+(.+?)(?:\.(?!\d)|$)/gi
     ];
     const findings: string[] = [];
     for (const pattern of patterns) {
@@ -149,8 +152,8 @@ function extractObjective(text: string): string {
 
 function extractAssessment(text: string): string {
     const patterns = [
-        /(?:likely|probable|suspected?|r\/o|rule out)\s+(.+?)(?:\.|$)/gi,
-        /(?:differential|ddx)[:\s]+(.+?)(?:\.|$)/gi
+        /(?:likely|probable|suspected?|r\/o|rule out)\s+(.+?)(?:\.(?!\d)|$)/gi,
+        /(?:differential|ddx)[:\s]+(.+?)(?:\.(?!\d)|$)/gi
     ];
     const findings: string[] = [];
     for (const pattern of patterns) {
@@ -163,9 +166,9 @@ function extractAssessment(text: string): string {
 function extractPlan(text: string): string {
     const findings: string[] = [];
     const patterns = [
-        /(?:prescrib(?:ed?|ing)|gave|administered?|dispensed?)\s+(.+?)(?:\.|$)/gi,
-        /(?:recommend|suggest|advise)[:\s]+(.+?)(?:\.|$)/gi,
-        /(?:recheck|follow[- ]?up|return)\s+(.+?)(?:\.|$)/gi
+        /(?:prescrib(?:ed?|ing)|gave|administered?|dispensed?)\s+(.+?)(?:\.(?!\d)|$)/gi,
+        /(?:recommend|suggest|advise)[:\s]+(.+?)(?:\.(?!\d)|$)/gi,
+        /(?:recheck|follow[- ]?up|return)\s+(.+?)(?:\.(?!\d)|$)/gi
     ];
     for (const pattern of patterns) {
         const matches = text.matchAll(pattern);

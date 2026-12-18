@@ -2,6 +2,8 @@ import type { SOAPData } from '@vetsorcery/sdk';
 
 export interface SOAPNote extends SOAPData {
     missedCharges?: string[];
+    /** Things AIVA thinks the vet should check but the vet did not say. Shown, never copied or synced. */
+    aivaSuggestions?: string[];
 }
 
 export interface VetClinicalData {

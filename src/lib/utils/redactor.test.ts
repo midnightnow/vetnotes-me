@@ -264,3 +264,16 @@ describe('PII Redactor', () => {
         });
     });
 });
+
+describe('postcodes as speech-to-text writes them (lower case)', () => {
+    it('masks a postcode beside a lower-case state', () => {
+        expect(redactPII('she lives in cairns qld 4870')).toBe('she lives in cairns qld [POSTCODE]');
+        expect(redactPII('lives at 4870 qld')).toBe('lives at [POSTCODE] qld');
+        expect(redactPII('moved from ballarat vic 3350')).toContain('[POSTCODE]');
+    });
+
+    it('leaves doses next to everyday words alone', () => {
+        expect(redactPII('give 1000 ml then act 2000 later')).toBe('give 1000 ml then act 2000 later');
+        expect(redactPII('sa 1500 mg is fine')).toBe('sa 1500 mg is fine');
+    });
+});

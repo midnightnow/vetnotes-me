@@ -23,10 +23,13 @@ const REDACTION_PATTERNS = [
     // Australian postcodes — only next to a state. The state used to be optional,
     // which made every four-digit number a postcode: "1000 ml" left the browser
     // as "[POSTCODE] ml". Doses, weights, counts and years must pass through.
-    { pattern: /\b[0-9]{4}\b(?=[\s,]*(?:NSW|VIC|QLD|WA|SA|TAS|NT|ACT|Nsw|Vic|Qld|Tas)\b)/g, replacement: '[POSTCODE]' },
+    // Speech-to-text writes states in lower case ("cairns qld 4870"), which these rules
+    // missed until 2026-12-18. The unambiguous states match in any case; SA, WA, NT and
+    // ACT stay capitals-only because "sa", "wa", "nt" and "act" are everyday words.
+    { pattern: /\b[0-9]{4}\b(?=[\s,]*(?:NSW|VIC|QLD|WA|SA|TAS|NT|ACT|[Nn][Ss][Ww]|[Vv][Ii][Cc]|[Qq][Ll][Dd]|[Tt][Aa][Ss])\b)/g, replacement: '[POSTCODE]' },
     // Capture group, not a lookbehind: Safari before 16.4 cannot parse one, and a
     // regex that fails to parse takes the whole editor down on an older iPhone.
-    { pattern: /(\b(?:NSW|VIC|QLD|WA|SA|TAS|NT|ACT|Nsw|Vic|Qld|Tas)[\s,]+)[0-9]{4}\b/g, replacement: '$1[POSTCODE]' },
+    { pattern: /(\b(?:NSW|VIC|QLD|WA|SA|TAS|NT|ACT|[Nn][Ss][Ww]|[Vv][Ii][Cc]|[Qq][Ll][Dd]|[Tt][Aa][Ss])[\s,]+)[0-9]{4}\b/g, replacement: '$1[POSTCODE]' },
 
     // Street addresses
     { pattern: /\b\d+\s+[A-Za-z]+\s+(?:St(?:reet)?|Rd|Road|Ave(?:nue)?|Dr(?:ive)?|Ct|Court|Cres(?:cent)?|Pl(?:ace)?|Lane|Way)\b/gi, replacement: '[ADDRESS]' },

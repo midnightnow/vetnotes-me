@@ -313,3 +313,18 @@ describe('AIVA SOAP Structuring Service', () => {
         });
     });
 });
+
+describe('structureLocally keeps decimals (2026-12-18 invented-facts test)', () => {
+    it('does not cut a weight or temperature at its decimal point', () => {
+        const note = structureLocally('owner reports drinking more weight today 3.8 kilos. temperature 38.9');
+        expect(note.subjective).toContain('3.8 kilos');
+        expect(note.subjective).not.toMatch(/weight today 3\.(?!8)/);
+        expect(note.objective).toContain('38.9');
+    });
+
+    it('still stops at a real full stop', () => {
+        const note = structureLocally('Owner reports coughing. Gave meloxicam 1.5 mg.');
+        expect(note.subjective).toBe('coughing.');
+        expect(note.plan).toContain('meloxicam 1.5 mg');
+    });
+});
