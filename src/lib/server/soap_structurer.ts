@@ -16,9 +16,22 @@
  */
 import { applicationDefault } from 'firebase-admin/app';
 import type { SOAPNote } from '$lib/types';
-import { buildSoapPrompt, parseSoapJson, SOAP_FALLBACK_MODELS, SOAP_PRIMARY_MODEL } from '$lib/soapPrompt';
+import {
+	buildSoapPrompt,
+	parseSoapJson,
+	SOAP_FALLBACK_MODELS,
+	SOAP_GENERATION_CONFIG,
+	SOAP_PRIMARY_MODEL
+} from '$lib/soapPrompt';
 
 export class VertexNotConfiguredError extends Error {}
+
+/**
+ * Per-model wait. Was 20 s, which `gemini-3.8-flash` at its default thinking level
+ * passed on 10-33% of calls (2026-12-18 test), dropping the vet to keyword rules.
+ * With thinking LOW calls took 4-8 s; 30 s leaves room for a slow minute.
+ */
+export const MODEL_TIMEOUT_MS = 30_000;
 
 /** Status codes worth trying the next model for (capacity, retirement). */
 const RETRYABLE = new Set([404, 429, 500, 502, 503, 504]);
@@ -60,7 +73,7 @@ export async function structureTranscript(
 	const token = await getToken();
 	const body = JSON.stringify({
 		contents: [{ role: 'user', parts: [{ text: buildSoapPrompt(transcript) }] }],
-		generationConfig: { temperature: 0.3, responseMimeType: 'application/json' }
+		generationConfig: SOAP_GENERATION_CONFIG
 	});
 
 	let lastError = 'no model attempted';
@@ -71,7 +84,7 @@ export async function structureTranscript(
 				method: 'POST',
 				headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
 				body,
-				signal: AbortSignal.timeout(20_000)
+				signal: AbortSignal.timeout(MODEL_TIMEOUT_MS)
 			});
 		} catch (err) {
 			lastError = `${model}: ${(err as Error).message}`;

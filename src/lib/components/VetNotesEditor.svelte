@@ -7,6 +7,7 @@
         pushToPIMS,
     } from "$lib/services/aiva";
     import { structureViaCloud, structureViaGemini, CloudStructuringUnavailable } from "$lib/services/gemini";
+    import { noteForRecord } from "$lib/soapPrompt";
     import { redactPII } from "$lib/utils/redactor";
     import { SOAP_TEMPLATES, FREE_TEMPLATE_KEYS } from "$lib/data/templates";
     import {
@@ -319,9 +320,16 @@
                     status = "Structured via Cloud AI";
                 }
             } catch (e) {
-                // Keyword rules, not AI — say so, and say why the cloud path didn't run.
-                soapNote = await structureToSOAP(redactedTranscript, false);
-                status = `Structured locally (keyword rules) — ${localFallbackReason(e)}`;
+                if (keywordRulesApply(e)) {
+                    // Free tier (signed out / no pilot or plan): keyword rules, and say why.
+                    soapNote = await structureToSOAP(redactedTranscript, false);
+                    status = `Structured locally (keyword rules) — ${localFallbackReason(e)}`;
+                } else {
+                    // The AI draft was expected and failed. Keyword rules drop most of what
+                    // was said, so give the vet their own words back, unchanged, instead.
+                    soapNote = unstructuredNote(rawTranscript);
+                    status = `AI draft failed (${localFallbackReason(e)}) — your words are below, not structured`;
+                }
             }
             transcript = formatSOAPAsText(soapNote!);
             keyInsights = (soapNote?.missedCharges?.length || 0);
@@ -330,6 +338,21 @@
         } finally {
             isProcessing = false;
         }
+    }
+
+    function keywordRulesApply(e: unknown): boolean {
+        return e instanceof CloudStructuringUnavailable && (e.reason === "signed_out" || e.reason === "not_pro");
+    }
+
+    function unstructuredNote(words: string): SOAPNote {
+        const notStructured = "Not structured (AI draft failed). The dictation is under Subjective, unchanged.";
+        return {
+            subjective: `Dictation, not structured: ${words.trim()}`,
+            objective: notStructured,
+            assessment: notStructured,
+            plan: notStructured,
+            missedCharges: []
+        };
     }
 
     function localFallbackReason(e: unknown): string {
@@ -364,7 +387,7 @@
                 ...($selectedPatient?.name ? { name: $selectedPatient.name } : {}),
                 ...($selectedPatient?.breed ? { breed: $selectedPatient.breed } : {})
             },
-            data: soapNote
+            data: noteForRecord(soapNote)
         };
         const blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -387,7 +410,7 @@
         isPushing = true;
         status = "Syncing with PIMS...";
         try {
-            const result = await pushToPIMS(soapNote, "ezyvet", {
+            const result = await pushToPIMS(noteForRecord(soapNote), "ezyvet", {
                 patientId: $selectedPatient?.id || undefined,
                 patientName: $selectedPatient?.name || undefined,
                 species: $selectedPatient?.species || undefined,
@@ -703,6 +726,17 @@
                 <div id="soap-stream-box" class="rounded-2xl bg-gray-50 text-gray-900 overflow-y-auto shadow-inner" style="min-height: 220px; max-height: 60vh;">
                     {#if transcript}
                         <div class="p-6 prose prose-sm max-w-none whitespace-pre-wrap font-sans leading-relaxed">{transcript}</div>
+                        {#if soapNote?.aivaSuggestions?.length}
+                            <div class="mx-6 mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950" data-testid="aiva-suggestions">
+                                <p class="text-sm font-semibold">AIVA suggestions: you did not say these</p>
+                                <p class="text-xs mb-2">Check before you use any of them. They are not in the note above and are not copied, exported or synced.</p>
+                                <ul class="list-disc pl-5 text-sm space-y-1">
+                                    {#each soapNote.aivaSuggestions as suggestion}
+                                        <li>{suggestion}</li>
+                                    {/each}
+                                </ul>
+                            </div>
+                        {/if}
                     {:else if isProcessing}
                         <div class="flex flex-col items-center justify-center h-full min-h-[220px] space-y-3 opacity-40">
                             <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
