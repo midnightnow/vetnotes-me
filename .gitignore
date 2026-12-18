@@ -34,3 +34,6 @@ dist/
 
 # SSR (adapter-node) build output
 build-ssr/
+
+# Live eval output (npm run eval:scribe)
+eval-results/
