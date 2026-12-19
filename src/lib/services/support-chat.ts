@@ -19,11 +19,11 @@ VetNotes.me is a free, open-source voice-to-SOAP note tool for veterinary clinic
 - **SOAP structuring**: How Gemini structures notes, local fallback when no API key
 - **API key setup**: Settings → paste Gemini API key → enables cloud AI structuring
 - **Templates**: Wellness, Sick Visit, Vaccination, Dental, Surgery, Admission (Pro has more)
-- **PII redaction**: Automatic scrubbing of phone numbers, emails, addresses, names before AI processing
+- **Masking**: Phone numbers, emails and street addresses are masked in the browser before the text goes to the AI. Names and suburbs are not masked
 - **Export**: .vet file format (JSON), clipboard copy, manual editor
-- **Sync to PIMS**: Requires Google Sign-In, writes SOAP to VetSorcery Firestore
-- **Pro upgrade**: vetsorcery.com for full PMS (appointments, billing, inventory, PIMS sync)
-- **Privacy**: Audio stays in RAM only, never uploaded, zero data retention
+- **Send to VetSorcery**: Requires Google Sign-In, saves the note to the vet's VetSorcery account. It does not write to ezyVet or any other practice system; for those, use Copy Note and paste
+- **Full practice system**: vetsorcery.com (appointments, billing, inventory)
+- **Privacy**: VetNotes does not store or receive the audio. Speech-to-text is the browser's own service, so Chrome sends the audio to Google and Edge to Microsoft. Only the masked transcript text goes to the AI
 - **Shorthand engine**: Type *path: *tox: *lesion: *bill: *vital: for structured data entry
 
 ## Rules
