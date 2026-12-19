@@ -57,6 +57,13 @@ describe('checkNote: numbers the way speech-to-text writes them', () => {
 		expect(kinds(note({ objective: 'Temp 39.5.' }), 'temperature thirty eight point five')).toEqual(['number_not_said']);
 	});
 
+	it('reads every digit after "point"', () => {
+		expect(checkNote(note({ plan: 'Medetomidine 0.05 mg/kg.' }), 'medetomidine zero point zero five mg per kilo')).toEqual([]);
+		expect(checkNote(note({ objective: 'Weight 3.25 kg.' }), 'weight three point two five kilos')).toEqual([]);
+		// "38 point 5" followed by another number keeps its plain reading too
+		expect(checkNote(note({ objective: 'Temp 38.5.', plan: 'Rest 3 days.' }), 'temperature 38 point 5 3 days rest')).toEqual([]);
+	});
+
 	it('numbersSaid reads spoken numbers', () => {
 		const said = numbersSaid('forty two kilos and three point two then twenty mils');
 		expect(said.has('42')).toBe(true);
@@ -79,6 +86,17 @@ describe('checkNote: drug routes and frequencies', () => {
 
 	it('flags an interval that was not said', () => {
 		expect(kinds(note({ plan: 'Buprenorphine q8-12h for 3 days.' }), 'buprenorphine at home for 3 days')).toEqual(['route_or_frequency_not_said']);
+	});
+
+	it('accepts an abbreviation the vet used themselves', () => {
+		expect(checkNote(note({ plan: 'Maropitant 1 mg/kg S/C q24h.' }), 'maropitant 1 mg per kilo s/c q24h')).toEqual([]);
+		expect(checkNote(note({ plan: 'Gabapentin 100 mg PO q12h.' }), 'gabapentin 100 mg po q12h')).toEqual([]);
+	});
+
+	it('does not take "twice daily" as once daily', () => {
+		expect(kinds(note({ plan: 'Amoxyclav 250 mg PO SID.' }), 'amoxyclav 250 mg by mouth twice daily')).toEqual(['route_or_frequency_not_said']);
+		expect(kinds(note({ plan: 'Amoxyclav 250 mg PO SID.' }), 'amoxyclav 250 mg by mouth three times daily')).toEqual(['route_or_frequency_not_said']);
+		expect(checkNote(note({ plan: 'Amoxyclav 250 mg PO SID.' }), 'amoxyclav 250 mg by mouth daily')).toEqual([]);
 	});
 
 	it('accepts an abbreviation of what was said', () => {

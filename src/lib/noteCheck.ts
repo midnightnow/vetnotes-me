@@ -102,6 +102,16 @@ const UNIT_WORDS = Object.keys(UNITS).join('|');
 const TENS_WORDS = Object.keys(TENS).join('|');
 
 /**
+ * "3 point 2 5" is 3.25. The digits after the first may also be the next number ("38 point 5
+ * 3 days"), so the plain reading is kept beside the joined one.
+ */
+function decimal(whole: string, frac: string): string {
+	const digits = frac.split(' ');
+	if (digits.length === 1) return `${whole}.${frac}`;
+	return `${whole}.${digits.join('')} ${whole}.${digits[0]} ${digits.slice(1).join(' ')}`;
+}
+
+/**
  * Speech-to-text often writes small numbers as words ("thirty eight point five", "one hundred
  * and eight"). Rewrite them as digits so the rules below read them like any other number.
  */
@@ -115,8 +125,8 @@ export function spokenNumbersToDigits(text: string): string {
 		.replace(new RegExp(`\\b(${UNIT_WORDS})\\b`, 'g'), (_m, u: string) => String(UNITS[u]))
 		.replace(/\b(\d) hundred(?: and)? (\d{1,2})\b/g, (_m, h: string, r: string) => String(Number(h) * 100 + Number(r)))
 		.replace(/\b(\d) hundred\b/g, (_m, h: string) => String(Number(h) * 100))
-		.replace(/\b(\d+) point (\d+)\b/g, '$1.$2')
-		.replace(/\bpoint (\d+)\b/g, '0.$1');
+		.replace(/\b(\d+) point (\d+(?: \d\b)*)/g, (_m, whole: string, frac: string) => decimal(whole, frac))
+		.replace(/\bpoint (\d+(?: \d\b)*)/g, (_m, frac: string) => decimal('0', frac));
 }
 
 /** Every number the vet said, plus the plain unit conversions a note may fairly make. */
@@ -180,23 +190,24 @@ interface RouteRule {
 
 const ROUTE_RULES: RouteRule[] = [
 	{ label: 'oral route', note: /\bPO\b|\b[Pp]er os\b|\b[Oo]rally\b|\b[Bb]y mouth\b/, said: /\b(by mouth|oral|orally|per os|po)\b/i },
-	{ label: 'subcutaneous route', note: /\b(SC|SQ|S\/C)\b|\b[Ss]ubcut\w*/, said: /\b(subcut\w*|under the skin|sc|sq)\b/i },
+	{ label: 'subcutaneous route', note: /\b(SC|SQ|S\/C)\b|\b[Ss]ubcut\w*/, said: /\b(subcut\w*|under the skin|sc|sq|s\/c)\b/i },
 	{ label: 'intravenous route', note: /\bIV\b|\b[Ii]ntravenous\w*/, said: /\b(iv|intravenous\w*)\b/i },
 	{ label: 'intramuscular route', note: /\bIM\b|\b[Ii]ntramuscular\w*/, said: /\b(im|intramuscular\w*|into the muscle)\b/i },
 	{
 		label: 'once daily',
 		note: /\b(SID|QD)\b|\b[Qq]\s?24\s?h\w*|\b[Oo]nce (?:daily|a day|per day)\b|\b[Ee]very 24 h\w*/,
-		said: /\b(once (?:daily|a day|per day)|every 24 hours|sid|daily)\b/i
+		// "twice daily" and "3 times daily" are not once daily.
+		said: /\b(once (?:daily|a day|per day)|every 24 hours|every day|sid|qd|q\s?24\s?h\w*|(?<!\b(?:twice|times)\s)daily)\b/i
 	},
 	{
 		label: 'twice daily',
 		note: /\bBID\b|\b[Qq]\s?12\s?h\w*|\b[Tt]wice (?:daily|a day|per day)\b|\b[Ee]very 12 h\w*/,
-		said: /\b(twice|bid|every 12 hours|2 times a day)\b/i
+		said: /\b(twice|bid|every 12 hours|2 times (?:a day|daily|per day)|q\s?12\s?h\w*)\b/i
 	},
 	{
 		label: 'three times daily',
 		note: /\bTID\b|\b[Qq]\s?8\s?h\w*|\b(?:[Tt]hree|3) times (?:daily|a day|per day)\b|\b[Ee]very 8 h\w*/,
-		said: /\b((?:three|3) times|tid|every 8 hours)\b/i
+		said: /\b((?:three|3) times|tid|every 8 hours|q\s?8\s?h\w*)\b/i
 	}
 ];
 
@@ -232,7 +243,9 @@ export function unsaidNumbersAndRoutes(record: string, transcript: string, allow
 	}
 	for (const m of rest.matchAll(Q_INTERVAL)) {
 		const hours = [m[1], m[2]].filter(Boolean);
-		const saidIt = hours.every((h) => new RegExp(`every ${h} hours?`, 'i').test(spoken));
+		const saidIt =
+			hours.every((h) => new RegExp(`every ${h} hours?`, 'i').test(spoken)) ||
+			spoken.replace(/\s+/g, '').includes(m[0].toLowerCase().replace(/\s+/g, ''));
 		if (!saidIt) {
 			found.push({
 				kind: 'route_or_frequency_not_said',

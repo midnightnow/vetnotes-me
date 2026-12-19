@@ -75,12 +75,13 @@ describe('scribe truth check (live model)', () => {
 		expect(corpus.length, 'no consult matched SCRIBE_EVAL_ONLY').toBeGreaterThan(0);
 		const runs: RunRecord[] = [];
 		const leaked: Record<string, string[]> = {};
-		const saved = RESCORE ? (JSON.parse(readFileSync(RESCORE, 'utf8')) as { ref: string; runs: RunRecord[] }) : null;
+		const saved = RESCORE ? (JSON.parse(readFileSync(RESCORE, 'utf8')) as { ref: string; runs: RunRecord[]; ownerDetailsSent?: Record<string, string[]> }) : null;
 		if (!saved) await getToken();
 
 		for (const consult of corpus) {
 			if (saved) {
-				leaked[consult.id] = ownerDetailsSent(consult, redactPII(consult.transcript));
+				// What was sent then, as saved; not what today's redactor would send.
+				if (saved.ownerDetailsSent?.[consult.id]) leaked[consult.id] = saved.ownerDetailsSent[consult.id];
 				for (const r of saved.runs.filter((x) => x.consultId === consult.id)) {
 					runs.push({ ...r, score: r.note ? scoreNote(consult, r.note) : null });
 				}
@@ -127,6 +128,7 @@ describe('scribe truth check (live model)', () => {
 			);
 		}
 
+		expect(runs.length, 'no notes to score (check SCRIBE_EVAL_RUNS, SCRIBE_EVAL_ONLY and the saved file)').toBeGreaterThan(0);
 		const ref = saved ? `${saved.ref} (saved notes, scored again)` : gitRef();
 		const when = new Date().toISOString();
 		const dir = join('eval-results', 'scribe-truth', `${when.replace(/[:.]/g, '-')}-${saved ? 'rescore' : ref}`);
