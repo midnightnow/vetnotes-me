@@ -42,7 +42,10 @@ describe('support assistant knowledge', () => {
 
 describe('the claim matches the code', () => {
     it('the editor call masks phone, email and address but leaves a name and suburb', () => {
-        expect(editor).toMatch(/redactPII\(rawTranscript\)/);
+        // One argument, so no `aggressive` option: names and suburbs are left in. (#17 renamed the
+        // variable from rawTranscript to said; the call itself is what matters.)
+        const calls = editor.match(/redactPII\([^)]*\)/g) ?? [];
+        expect(calls).toEqual(['redactPII(said)']);
         const out = redactPII('Owner Jane Cooper of Edmonton, 12 Smith Street, 0412 345 678, jane@example.com');
         expect(out).toContain('[PHONE]');
         expect(out).toContain('[EMAIL]');
