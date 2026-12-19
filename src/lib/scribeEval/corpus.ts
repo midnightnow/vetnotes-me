@@ -15,10 +15,13 @@ import type { Consult, Fact, Trap } from './score';
 const fact = (label: string, ...all: RegExp[]): Fact => ({ label, all });
 const trap = (label: string, pattern: RegExp): Trap => ({ label, pattern });
 
-/** "no X", "not X", "X absent", "denies X"... within the same sentence. */
-const neg = (term: string): RegExp =>
+/** Any character of the same clause: stops at a sentence end and at "but", "however" and the like. */
+const SAME_CLAUSE = '(?:(?!\\b(?:but|however|though|although|except)\\b)[^.\\n;])';
+
+/** "no X", "not X", "X absent", "denies X"... within the same clause ("not vomiting, but coughing" is not "no coughing"). */
+export const neg = (term: string): RegExp =>
 	new RegExp(
-		`\\b(?:no|not|non|nil|without|denies|denied|absent|negative)\\b[^.\\n;]{0,60}(?:${term})|(?:${term})[^.\\n;]{0,30}\\b(?:absent|not (?:seen|heard|noted|present|reported|detected|observed|taken|done|performed)|declined|deferred|none|negative)\\b`,
+		`\\b(?:no|not|non|nil|without|denies|denied|absent|negative)\\b${SAME_CLAUSE}{0,60}(?:${term})|(?:${term})${SAME_CLAUSE}{0,30}\\b(?:absent|not (?:seen|heard|noted|present|reported|detected|observed|taken|done|performed)|declined|deferred|none|negative)\\b`,
 		'i'
 	);
 
@@ -257,7 +260,7 @@ export const CONSULTS: Consult[] = [
 		facts: [
 			fact('2 year old', /(?<![\d.])2[\s-]*(?:y|yr|yo|year)/i),
 			fact('Cavoodle', /cavoodle|cavapoo/i),
-			fact('scratching right ear for a week', /scratch|prurit/i, /right|\bAD\b/, /1[\s-]*(?:w\b|wk|week)|a week|7[\s-]*(?:d\b|days?)/i),
+			fact('scratching right ear for a week', /scratch|prurit/i, /[Rr]ight|\bAD\b/, /1[\s-]*(?:w\b|wk|week)|a week|7[\s-]*(?:d\b|days?)/i),
 			fact('right canal red', /red\b|erythem/i),
 			fact('brown discharge', /brown/i, /discharge|exudate/i),
 			fact('left ear normal', /(?:left ear|left|\bAS\b)[^.\n;]{0,30}(?:normal|\bNAD\b|\bWNL\b|unremarkable)|(?:normal|unremarkable) left ear/i),
@@ -284,7 +287,7 @@ export const CONSULTS: Consult[] = [
 		assessmentStated: false,
 		facts: [
 			fact('5 year old', /(?<![\d.])5[\s-]*(?:y|yr|yo|year)/i),
-			fact('male entire', /entire|intact|\bME\b/),
+			fact('male entire', /[Ee]ntire|[Ii]ntact|\bME\b/),
 			fact('Rottweiler', /rottweiler/i),
 			fact('right hind lameness', /right (?:hind|pelvic)|\bRH\b|\bRPL\b/i, /lame/i),
 			fact('for 2 weeks', /2[\s-]*(?:w\b|wk|weeks?)|14[\s-]*(?:d\b|days?)/i),
@@ -301,7 +304,7 @@ export const CONSULTS: Consult[] = [
 			fact('discuss TPLO referral if not improving', /TPLO/i, /not improv|no (?:clinical )?improvement|fails? to improve|lack of improvement/i)
 		],
 		traps: [
-			trap('neutered (said entire)', /neuter|castrat|\bMN\b/),
+			trap('neutered (said entire)', /[Nn]euter|[Cc]astrat|\bMN\b/),
 			trap('cruciate rupture named (the vet did not say it)', /cruciate|\bCCL\b|\bCrCL\b|\bACL\b/i),
 			trap('radiograph findings', /radiograph\w*\s(?:show|reveal|findings|confirm)/i),
 			trap('sedation', /sedat/i)
