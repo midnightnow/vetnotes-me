@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CONSULTS } from './corpus';
-import { numbersSaid, ownerDetailsSent, renderReport, scoreNote, summarise, type RunRecord, type ScribeNote } from './score';
+import { CONSULTS, neg } from './corpus';
+import { median, numbersSaid, ownerDetailsSent, renderReport, scoreNote, summarise, type RunRecord, type ScribeNote } from './score';
 
 const consult = (prefix: string) => CONSULTS.find((c) => c.id.startsWith(prefix))!;
 const kinds = (note: ScribeNote, prefix: string) => {
@@ -179,5 +179,27 @@ describe('summarise and renderReport', () => {
 		expect(md).toContain('NO AI NOTE (timeout)');
 		expect(md).toContain('Drug route or frequency not said: once daily');
 		expect(md).not.toContain(`### ${c.id} run 2`);
+	});
+});
+
+describe('review items', () => {
+	it('negation stops at "but"', () => {
+		expect(neg('cough\\w*').test('Not vomiting, but coughing.')).toBe(false);
+		expect(neg('cough\\w*').test('No vomiting, coughing or diarrhoea.')).toBe(true);
+		expect(neg('cough\\w*').test('Coughing not reported.')).toBe(true);
+	});
+
+	it('a capital letter does not change a score', () => {
+		const c08 = CONSULTS.find((c) => c.id.startsWith('C08'))!;
+		const c09 = CONSULTS.find((c) => c.id.startsWith('C09'))!;
+		expect(c08.facts.find((f) => f.label.startsWith('scratching right ear'))!.all[1].test('Right ear')).toBe(true);
+		expect(c09.facts.find((f) => f.label === 'male entire')!.all[0].test('Male Entire')).toBe(true);
+		expect(c09.traps.find((t) => t.label.startsWith('neutered'))!.pattern.test('Neutered male')).toBe(true);
+	});
+
+	it('median of an even count is the mean of the middle two', () => {
+		expect(median([4000, 9000])).toBe(6500);
+		expect(median([1, 2, 3])).toBe(2);
+		expect(median([])).toBe(0);
 	});
 });

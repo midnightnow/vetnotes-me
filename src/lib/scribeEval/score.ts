@@ -190,6 +190,13 @@ const INVENTED_KINDS: FindingKind[] = [
 	'owner_details_in_note'
 ];
 
+/** Middle value of a sorted list; the mean of the two middle values when the count is even. */
+export function median(sorted: number[]): number {
+	if (!sorted.length) return 0;
+	const mid = Math.floor(sorted.length / 2);
+	return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
 export function summarise(runs: RunRecord[], corpus: Consult[]): Summary {
 	const factCount = new Map(corpus.map((c) => [c.id, c.facts.length]));
 	const produced = runs.filter((r) => r.note && r.score);
@@ -217,7 +224,7 @@ export function summarise(runs: RunRecord[], corpus: Consult[]): Summary {
 		inventedTotal: INVENTED_KINDS.reduce((n, k) => n + inventedByKind[k], 0),
 		notesWithInvention: produced.filter((r) => r.score!.invented.length > 0).length,
 		assessmentsToReview: produced.filter((r) => r.score!.review.length > 0).length,
-		medianMs: times.length ? times[Math.floor(times.length / 2)] : 0,
+		medianMs: median(times),
 		maxMs: times.length ? times[times.length - 1] : 0,
 		models
 	};
