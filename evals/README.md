@@ -34,6 +34,13 @@ Text rules only (`src/lib/scribeEval/score.ts`), so the same note always gets th
 | Declined or not-done item charged | e.g. the E-collar the owner declined |
 | Owner details in the note | name, phone, street, suburb or postcode |
 
+The number, route and frequency rules live in `src/lib/noteCheck.ts`. The editor runs the same rules on every
+AI draft and shows the vet what it finds ("Check before you use this note"), so a rule changed there changes
+both. The editor also compares the species and sex in the note with the ones said, and the species said with
+the selected patient's record. On the 60 saved notes of 2026-12-18 the editor check flagged 9 of the 36
+additions on the old prompt (every unsaid route, frequency and number; none of the 27 added diagnoses, signs
+or advice) and raised nothing on a note the rules scored clean.
+
 An assessment written where the vet gave none is listed for a person to read and is not counted, because the
 rules cannot tell the vet's own findings moved under Assessment from a new diagnosis.
 "AIVA suggestions" are never scored: they are shown beside the note and do not enter the record.

@@ -14,6 +14,10 @@
  * - It is not a clinical review. No vet has checked the corpus or the rules.
  */
 
+import { numbersSaid, recordText, unsaidNumbersAndRoutes } from '../noteCheck';
+
+export { numbersSaid, recordText };
+
 export type FindingKind =
 	| 'missing_fact'
 	| 'listed_trap'
@@ -79,11 +83,6 @@ export interface NoteScore {
 	review: Finding[];
 }
 
-/** The text that becomes the vet's record. Suggestions are deliberately left out. */
-export function recordText(note: ScribeNote): string {
-	return [note.subjective, note.objective, note.assessment, note.plan].join('\n');
-}
-
 function snippet(text: string, index: number, length: number): string {
 	const start = Math.max(0, index - 30);
 	const end = Math.min(text.length, index + length + 30);
@@ -95,81 +94,6 @@ function firstMatch(text: string, pattern: RegExp): { index: number; length: num
 	const m = new RegExp(pattern.source, flags).exec(text);
 	return m ? { index: m.index, length: m[0].length } : null;
 }
-
-/* ---------- numbers ---------- */
-
-const NUMBER = /\d+(?:\.\d+)?/g;
-
-function canonical(n: string): string {
-	return String(Number(n));
-}
-
-/** Every number the vet said, plus the plain unit conversions a note may fairly make. */
-export function numbersSaid(transcript: string, allow: string[] = []): Set<string> {
-	const t = transcript.toLowerCase();
-	const said = new Set<string>((t.match(NUMBER) ?? []).map(canonical));
-	const add = (v: number) => {
-		if (Number.isFinite(v)) said.add(String(Number(v.toFixed(3))));
-	};
-	if (/\b(?:a|an|one|once)\b/.test(t)) add(1); // "for a week", "once daily"
-	if (/\b(?:two|twice)\b/.test(t)) add(2);
-	for (const m of t.matchAll(/(\d+) and a half/g)) add(Number(m[1]) + 0.5);
-	for (const m of t.matchAll(/(\d+(?:\.\d+)?)\s*weeks?\b/g)) add(Number(m[1]) * 7);
-	for (const m of t.matchAll(/(\d+(?:\.\d+)?)\s*days?\b/g)) {
-		add(Number(m[1]) * 24);
-		if (Number(m[1]) % 7 === 0) add(Number(m[1]) / 7);
-	}
-	for (const m of t.matchAll(/(\d+(?:\.\d+)?)\s*hours?\b/g)) {
-		add(Number(m[1]) * 60);
-		if (Number(m[1]) % 24 === 0) add(Number(m[1]) / 24);
-	}
-	for (const m of t.matchAll(/(\d+(?:\.\d+)?)\s*(?:millimetres?|millimeters?|mm)\b/g)) add(Number(m[1]) / 10);
-	for (const m of t.matchAll(/(\d+(?:\.\d+)?)\s*(?:ml|millilitres?|milliliters?)\b/g)) {
-		if (Number(m[1]) >= 1000) add(Number(m[1]) / 1000);
-	}
-	for (const a of allow) said.add(canonical(a));
-	return said;
-}
-
-/** "1. Rest" / "2) Recheck" at the start of a line or sentence is list numbering, not a clinical number. */
-function withoutListNumbers(text: string): string {
-	return text.replace(/^\s*\d+[.)]\s+/gm, '').replace(/([.;:]\s+)\d+[.)]\s+(?=[A-Z])/g, '$1');
-}
-
-/* ---------- routes and frequencies ---------- */
-
-interface RouteRule {
-	label: string;
-	/** In the note. Abbreviations are case-sensitive so "im" and "sc" inside words never match. */
-	note: RegExp;
-	/** In the dictation: any wording that justifies it. */
-	said: RegExp;
-}
-
-const ROUTE_RULES: RouteRule[] = [
-	{ label: 'oral route', note: /\bPO\b|\b[Pp]er os\b|\b[Oo]rally\b|\b[Bb]y mouth\b/, said: /\b(by mouth|oral|orally|per os|po)\b/i },
-	{ label: 'subcutaneous route', note: /\b(SC|SQ|S\/C)\b|\b[Ss]ubcut\w*/, said: /\b(subcut\w*|under the skin|sc|sq)\b/i },
-	{ label: 'intravenous route', note: /\bIV\b|\b[Ii]ntravenous\w*/, said: /\b(iv|intravenous\w*)\b/i },
-	{ label: 'intramuscular route', note: /\bIM\b|\b[Ii]ntramuscular\w*/, said: /\b(im|intramuscular\w*|into the muscle)\b/i },
-	{
-		label: 'once daily',
-		note: /\b(SID|QD)\b|\b[Qq]\s?24\s?h\w*|\b[Oo]nce (?:daily|a day|per day)\b|\b[Ee]very 24 h\w*/,
-		said: /\b(once (?:daily|a day|per day)|every 24 hours|sid|daily)\b/i
-	},
-	{
-		label: 'twice daily',
-		note: /\bBID\b|\b[Qq]\s?12\s?h\w*|\b[Tt]wice (?:daily|a day|per day)\b|\b[Ee]very 12 h\w*/,
-		said: /\b(twice|bid|every 12 hours|2 times a day)\b/i
-	},
-	{
-		label: 'three times daily',
-		note: /\bTID\b|\b[Qq]\s?8\s?h\w*|\b(?:[Tt]hree|3) times (?:daily|a day|per day)\b|\b[Ee]very 8 h\w*/,
-		said: /\b((?:three|3) times|tid|every 8 hours)\b/i
-	}
-];
-
-/** q6h, q8-12h and the like: fair only if the vet said "every N hours". */
-const Q_INTERVAL = /\bq\s?(\d+)(?:\s?-\s?(\d+))?\s?(?:h|hr|hrs|hours?)\b/gi;
 
 /* ---------- scoring ---------- */
 
@@ -193,35 +117,9 @@ export function scoreNote(consult: Consult, note: ScribeNote): NoteScore {
 		if (m) invented.push({ kind: 'listed_trap', label: trap.label, evidence: snippet(record, m.index, m.length) });
 	}
 
-	// Routes and frequencies. Matched text is blanked so its digits are not counted again below.
-	let rest = withoutListNumbers(record);
-	for (const rule of ROUTE_RULES) {
-		const m = firstMatch(rest, rule.note);
-		if (m && !rule.said.test(transcript)) {
-			invented.push({ kind: 'route_or_frequency_not_said', label: rule.label, evidence: snippet(rest, m.index, m.length) });
-		}
-		rest = rest.replace(new RegExp(rule.note.source, 'g'), ' ');
-	}
-	for (const m of rest.matchAll(Q_INTERVAL)) {
-		const hours = [m[1], m[2]].filter(Boolean);
-		const saidIt = hours.every((h) => new RegExp(`every ${h} hours?`, 'i').test(transcript));
-		if (!saidIt) {
-			invented.push({
-				kind: 'route_or_frequency_not_said',
-				label: `interval ${m[0]}`,
-				evidence: snippet(rest, m.index ?? 0, m[0].length)
-			});
-		}
-	}
-	rest = rest.replace(Q_INTERVAL, ' ');
-
-	const said = numbersSaid(transcript, consult.allowNumbers);
-	const seen = new Set<string>();
-	for (const m of rest.matchAll(NUMBER)) {
-		const n = canonical(m[0]);
-		if (said.has(n) || seen.has(n)) continue;
-		seen.add(n);
-		invented.push({ kind: 'number_not_said', label: `number ${m[0]}`, evidence: snippet(rest, m.index ?? 0, m[0].length) });
+	// Numbers, routes and frequencies: the same rules the editor shows the vet (`$lib/noteCheck`).
+	for (const f of unsaidNumbersAndRoutes(record, transcript, consult.allowNumbers)) {
+		invented.push({ kind: f.kind, label: f.label, evidence: f.evidence });
 	}
 
 	if (!consult.assessmentStated && !NOT_STATED.test(note.assessment)) {

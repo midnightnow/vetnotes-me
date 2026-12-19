@@ -12,6 +12,8 @@ export interface Patient {
     id: string;
     name: string;
     species: string;
+    /** The species exactly as the record holds it; undefined when the record has none (`species` then defaults to canine). */
+    speciesOnRecord?: string;
     breed?: string;
     ownerName?: string;
     ownerId?: string;
@@ -50,6 +52,7 @@ export async function fetchPatients(clinicId: string): Promise<void> {
                 id: doc.id,
                 name: data.name || data.patientName || 'Unknown',
                 species: data.species || 'canine',
+                ...(typeof data.species === 'string' && data.species.trim() ? { speciesOnRecord: data.species } : {}),
                 breed: data.breed || '',
                 ownerName: data.ownerName || data.client_name || '',
                 ownerId: data.ownerId || data.client_id || ''

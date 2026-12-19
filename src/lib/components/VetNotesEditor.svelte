@@ -8,6 +8,7 @@
     } from "$lib/services/aiva";
     import { structureViaCloud, structureViaGemini, CloudStructuringUnavailable } from "$lib/services/gemini";
     import { noteForRecord } from "$lib/soapPrompt";
+    import { asCheckable, checkNote, type NoteFlag } from "$lib/noteCheck";
     import { redactPII } from "$lib/utils/redactor";
     import { SOAP_TEMPLATES, FREE_TEMPLATE_KEYS } from "$lib/data/templates";
     import {
@@ -57,6 +58,8 @@
     let audioChunks: Blob[] = [];
     let timerInterval: any = null;
     let soapNote: SOAPNote | null = null;
+    /** What the AI draft says that the dictation or the selected patient does not. Shown, never part of the note. */
+    let noteFlags: NoteFlag[] = [];
 
     let showTemplates = false;
     let sidebarCollapsed = true;
@@ -311,6 +314,7 @@
                 return;
             }
             const redactedTranscript = redactPII(rawTranscript);
+            noteFlags = [];
             try {
                 if (aivaApiKey) {
                     soapNote = await structureViaGemini(redactedTranscript, aivaApiKey);
@@ -319,6 +323,8 @@
                     soapNote = await structureViaCloud(redactedTranscript);
                     status = "Structured via Cloud AI";
                 }
+                // AI drafts only: check the draft against the vet's own words and the patient picked.
+                noteFlags = checkNote(asCheckable(soapNote), rawTranscript, patientOnRecord($selectedPatient));
             } catch (e) {
                 if (keywordRulesApply(e)) {
                     // Free tier (signed out / no pilot or plan): keyword rules, and say why.
@@ -338,6 +344,11 @@
         } finally {
             isProcessing = false;
         }
+    }
+
+    /** Only what the record really holds: the store fills a missing species with "canine". */
+    function patientOnRecord(p: typeof $selectedPatient) {
+        return p ? { name: p.name, species: p.speciesOnRecord } : null;
     }
 
     function keywordRulesApply(e: unknown): boolean {
@@ -434,6 +445,7 @@
         transcript = "";
         rawTranscript = "";
         soapNote = null;
+        noteFlags = [];
         keyInsights = 0;
         elapsedTime = 0;
         status = "Ready for Consult";
@@ -726,6 +738,17 @@
                 <div id="soap-stream-box" class="rounded-2xl bg-gray-50 text-gray-900 overflow-y-auto shadow-inner" style="min-height: 220px; max-height: 60vh;">
                     {#if transcript}
                         <div class="p-6 prose prose-sm max-w-none whitespace-pre-wrap font-sans leading-relaxed">{transcript}</div>
+                        {#if noteFlags.length}
+                            <div class="mx-6 mb-6 rounded-xl border border-red-300 bg-red-50 p-4 text-red-950" data-testid="note-checks">
+                                <p class="text-sm font-semibold">Check before you use this note</p>
+                                <p class="text-xs mb-2">These are in the draft but do not match what you said. The note has not been changed.</p>
+                                <ul class="list-disc pl-5 text-sm space-y-1">
+                                    {#each noteFlags as flag}
+                                        <li>{#if flag.section}<span class="font-semibold">{flag.section}:</span> {/if}{flag.message}</li>
+                                    {/each}
+                                </ul>
+                            </div>
+                        {/if}
                         {#if soapNote?.aivaSuggestions?.length}
                             <div class="mx-6 mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950" data-testid="aiva-suggestions">
                                 <p class="text-sm font-semibold">AIVA suggestions: you did not say these</p>
