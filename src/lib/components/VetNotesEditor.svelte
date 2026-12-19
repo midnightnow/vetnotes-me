@@ -8,6 +8,7 @@
     } from "$lib/services/aiva";
     import { structureViaCloud, structureViaGemini, CloudStructuringUnavailable } from "$lib/services/gemini";
     import { noteForRecord } from "$lib/soapPrompt";
+    import { asCheckable, checkNote, type NoteFlag } from "$lib/noteCheck";
     import { redactPII } from "$lib/utils/redactor";
     import { SOAP_TEMPLATES, FREE_TEMPLATE_KEYS } from "$lib/data/templates";
     import {
@@ -57,6 +58,16 @@
     let audioChunks: Blob[] = [];
     let timerInterval: any = null;
     let soapNote: SOAPNote | null = null;
+    /** What the AI draft says that the dictation or the selected patient does not. Shown, never part of the note. */
+    let noteFlags: NoteFlag[] = [];
+    /** The dictation the current AI draft was made from; empty when there is no AI draft to check. */
+    let checkedDictation = "";
+    /** Goes up when the workspace is cleared, so a draft still on its way is dropped. */
+    let draftGeneration = 0;
+    // Checked again when the selected patient changes, with no new AI call.
+    $: noteFlags = soapNote && checkedDictation
+        ? checkNote(asCheckable(soapNote), checkedDictation, patientOnRecord($selectedPatient))
+        : [];
 
     let showTemplates = false;
     let sidebarCollapsed = true;
@@ -310,27 +321,40 @@
                 isProcessing = false;
                 return;
             }
-            const redactedTranscript = redactPII(rawTranscript);
+            const said = rawTranscript;
+            const generation = draftGeneration;
+            const redactedTranscript = redactPII(said);
+            checkedDictation = "";
+            let draft: SOAPNote;
+            let draftStatus: string;
+            let aiDraft = false;
             try {
                 if (aivaApiKey) {
-                    soapNote = await structureViaGemini(redactedTranscript, aivaApiKey);
-                    status = "Structured with your Gemini key";
+                    draft = await structureViaGemini(redactedTranscript, aivaApiKey);
+                    draftStatus = "Structured with your Gemini key";
                 } else {
-                    soapNote = await structureViaCloud(redactedTranscript);
-                    status = "Structured via Cloud AI";
+                    draft = await structureViaCloud(redactedTranscript);
+                    draftStatus = "Structured via Cloud AI";
                 }
+                aiDraft = true;
             } catch (e) {
                 if (keywordRulesApply(e)) {
                     // Free tier (signed out / no pilot or plan): keyword rules, and say why.
-                    soapNote = await structureToSOAP(redactedTranscript, false);
-                    status = `Structured locally (keyword rules) — ${localFallbackReason(e)}`;
+                    draft = await structureToSOAP(redactedTranscript, false);
+                    draftStatus = `Structured locally (keyword rules) — ${localFallbackReason(e)}`;
                 } else {
                     // The AI draft was expected and failed. Keyword rules drop most of what
                     // was said, so give the vet their own words back, unchanged, instead.
-                    soapNote = unstructuredNote(rawTranscript);
-                    status = `AI draft failed (${localFallbackReason(e)}) — your words are below, not structured`;
+                    draft = unstructuredNote(said);
+                    draftStatus = `AI draft failed (${localFallbackReason(e)}) — your words are below, not structured`;
                 }
             }
+            // Cleared while the draft was on its way: drop it, do not bring the old consult back.
+            if (generation !== draftGeneration) return;
+            soapNote = draft;
+            status = draftStatus;
+            // AI drafts only: checked against the vet's own words and the patient picked.
+            checkedDictation = aiDraft ? said : "";
             transcript = formatSOAPAsText(soapNote!);
             keyInsights = (soapNote?.missedCharges?.length || 0);
         } catch (error) {
@@ -338,6 +362,11 @@
         } finally {
             isProcessing = false;
         }
+    }
+
+    /** Only what the record really holds: the store fills a missing species with "canine". */
+    function patientOnRecord(p: typeof $selectedPatient) {
+        return p ? { name: p.name, species: p.speciesOnRecord } : null;
     }
 
     function keywordRulesApply(e: unknown): boolean {
@@ -434,6 +463,8 @@
         transcript = "";
         rawTranscript = "";
         soapNote = null;
+        checkedDictation = "";
+        draftGeneration++;
         keyInsights = 0;
         elapsedTime = 0;
         status = "Ready for Consult";
@@ -726,6 +757,17 @@
                 <div id="soap-stream-box" class="rounded-2xl bg-gray-50 text-gray-900 overflow-y-auto shadow-inner" style="min-height: 220px; max-height: 60vh;">
                     {#if transcript}
                         <div class="p-6 prose prose-sm max-w-none whitespace-pre-wrap font-sans leading-relaxed">{transcript}</div>
+                        {#if noteFlags.length}
+                            <div class="mx-6 mb-6 rounded-xl border border-red-300 bg-red-50 p-4 text-red-950" data-testid="note-checks">
+                                <p class="text-sm font-semibold">Check before you use this note</p>
+                                <p class="text-xs mb-2">These are in the draft but do not match what you said. The note has not been changed.</p>
+                                <ul class="list-disc pl-5 text-sm space-y-1">
+                                    {#each noteFlags as flag}
+                                        <li>{#if flag.section}<span class="font-semibold">{flag.section}:</span> {/if}{flag.message}</li>
+                                    {/each}
+                                </ul>
+                            </div>
+                        {/if}
                         {#if soapNote?.aivaSuggestions?.length}
                             <div class="mx-6 mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950" data-testid="aiva-suggestions">
                                 <p class="text-sm font-semibold">AIVA suggestions: you did not say these</p>

@@ -19,7 +19,8 @@
     "predeploy:check": "bash scripts/ops/require-clean-tree.sh",
     "check:sdk": "node scripts/ops/check-sdk-resolves.mjs",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "eval:scribe": "vitest run --config vitest.eval.config.ts"
   },
   "devDependencies": {
     "@sveltejs/adapter-node": "^5.5.7",
