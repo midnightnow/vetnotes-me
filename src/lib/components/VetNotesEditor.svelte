@@ -404,11 +404,11 @@
     async function handlePushToPIMS() {
         if (!soapNote) return;
         if (!$isAuthenticated) {
-            status = "Sign in to sync with PIMS";
+            status = "Sign in to send this note to VetSorcery";
             return;
         }
         isPushing = true;
-        status = "Syncing with PIMS...";
+        status = "Sending to VetSorcery…";
         try {
             const result = await pushToPIMS(noteForRecord(soapNote), "ezyvet", {
                 patientId: $selectedPatient?.id || undefined,
@@ -418,10 +418,10 @@
                 rawTranscript: rawTranscript
             });
             if (result.success) {
-                status = "Synced Successfully";
+                status = "Sent to VetSorcery";
                 player.completeConsultation();
             } else {
-                status = result.message || "PIMS Sync Failed";
+                status = result.message || "Could not send to VetSorcery";
             }
         } catch (error) {
             status = "Connection Error";
@@ -595,7 +595,7 @@
             {/if}
             <div class="ml-auto flex items-center gap-2 text-xs text-white/30">
                 <span title="Uses your browser's speech service (Chrome/Edge send audio to Google/Microsoft)">Browser speech-to-text</span>
-                <span>✓ PII redaction</span>
+                <span title="Masked in your browser before the text goes to the AI. Names and suburbs are not masked.">✓ Phones, emails, addresses masked</span>
                 {#if $isAuthenticated}<span class="text-blue-400">✓ Cloud sync</span>{/if}
             </div>
             <button on:click={confirmClearWorkspace} class="px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white/40 hover:text-white text-xs font-semibold transition-all">Clear workspace</button>
@@ -672,10 +672,10 @@
                     <button
                         on:click={handlePushToPIMS}
                         disabled={!transcript || isPushing || !$isAuthenticated}
-                        title={!$isAuthenticated ? 'Sign in to sync with PIMS' : ''}
+                        title={!$isAuthenticated ? 'Sign in to send this note to VetSorcery' : 'Saves this note to your VetSorcery account. It does not write to ezyVet or any other system.'}
                         class="px-3 py-1.5 text-xs font-semibold {isPushing ? 'bg-blue-800' : !$isAuthenticated ? 'bg-gray-700 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-500'} rounded-xl transition-all shadow-lg disabled:opacity-40"
                     >
-                        {isPushing ? "Syncing…" : "Sync to PIMS"}
+                        {isPushing ? "Sending…" : "Send to VetSorcery"}
                     </button>
                 </div>
 
