@@ -6,8 +6,10 @@
    *   - any upload of audio
    *   - a different AI service, or a different location for it or the database
    *   - Subscribe opening on the pricing page (payments are then live)
-   *   - the Google Analytics "user-provided data" setting being switched off
-   *     (then delete the sentence that describes it)
+   *   - the Google Analytics "user-provided data" setting being switched back on
+   *     (Admin > Data collection. The owner confirmed it off on 2026-12-20. It
+   *     cannot be checked from the public gtag.js: that file shows detection
+   *     "true" for every property compared, whatever the setting.)
    */
   import {
     OPERATOR_ABN,
@@ -174,8 +176,7 @@
       other sites, file downloads and when you start or submit a form.
     </p>
     <p>
-      <strong>Google's tag is also currently set to detect email addresses, phone numbers and postal addresses that
-      appear on a page.</strong> That can include the unmasked text on the recording page and a file open in the free reader.
+      We have switched off the Google Analytics setting that collects contact details appearing on a page.
       You can block Google Analytics with your browser's settings or an extension and VetNotes will still work.
     </p>
     <p>
