@@ -523,9 +523,8 @@
         : FREE_TEMPLATE_KEYS as string[];
 </script>
 
-<svelte:head>
-    <title>VetNotes | Clinical Workflow</title>
-</svelte:head>
+<!-- No <title> here: the server sets the home page title (lib/seo/pageMeta.ts),
+     and a title set in this component would replace it once the scripts run. -->
 
 <svelte:window
     on:keydown={(e) => { if (e.key === "Escape" && showSettings) showSettings = false; }}
