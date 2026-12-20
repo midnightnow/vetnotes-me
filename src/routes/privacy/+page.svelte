@@ -244,7 +244,7 @@
     <p>
       There is no delete button in VetNotes yet, so we do this by hand, free of charge. Email <a href="mailto:{PRIVACY_EMAIL}">{PRIVACY_EMAIL}</a>, from the
       address you sign in with if you have an account, and say what you want to see, correct or delete. We may need to
-      check who you are. We aim to answer within 30 days. Some things we may not be able to find or remove, such as a
+      check who you are. We will answer within 30 days. Some things we may not be able to find or remove, such as a
       chat you sent while signed out or a record a clinic must keep by law. If so, we will tell you why.
     </p>
     <p>
