@@ -4,6 +4,8 @@
    * this page in the same pull request. Things that would make it untrue:
    *   - the editor masking names, or masking the transcript it saves
    *   - any upload of audio
+   *   - selling information, or using notes, transcripts or chats to train AI,
+   *     anonymised or not
    *   - a different AI service, or a different location for it or the database
    *   - Subscribe opening on the pricing page (payments are then live)
    *   - the Google Analytics "user-provided data" setting being switched back on
@@ -51,6 +53,7 @@
       <li>This website never sends us the audio of your consult. Your browser turns speech into text, and its maker may receive the audio to do that.</li>
       <li>If you are signed in, the text of each recording is sent to our server. With AI drafting on, it goes on to Google's AI service. If a Gemini key is saved in your browser, the text goes straight to Google instead, signed in or not. Some contact details are masked first. Names are not.</li>
       <li>We do not save a note unless you press "Send to VetSorcery". That saves the note and the full, unmasked transcript.</li>
+      <li>We do not sell your information or train AI on it.</li>
       <li>Information is handled outside Australia, including in Indonesia and the United States.</li>
       <li><strong>Pet owners:</strong> if your vet uses VetNotes, what you say in the consult, and your name, can be in the text and the saved note. We get this from your vet, not from you. You can ask your vet not to use it.</li>
     </ul>
@@ -202,6 +205,9 @@
     <p>
       To run VetNotes: to sign you in, draft and save notes when you ask, add suggested charges to a draft invoice, keep CPD records, answer support
       questions, manage pilots and subscriptions, contact you about your account, send you marketing email unless you refuse it, keep the service working and understand how the site is used.
+    </p>
+    <p>
+      <strong>We do not sell your information or train AI on it.</strong> What Google may do with text sent to its AI services is set by Google's terms, as described above.
     </p>
 
     <h2>Who else handles it, and where</h2>

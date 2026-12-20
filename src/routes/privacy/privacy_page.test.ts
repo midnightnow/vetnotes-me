@@ -31,6 +31,10 @@ describe('required contents (APP 1.4)', () => {
 		expect(body()).toContain(`href="mailto:${PRIVACY_EMAIL}"`);
 	});
 
+	it('promises not to sell information or train AI on it, in the summary and the full text', () => {
+		expect(text().split('We do not sell your information or train AI on it.')).toHaveLength(3);
+	});
+
 	it('covers purposes, access and correction, complaints, and overseas handling with countries', () => {
 		const t = text();
 		for (const part of ['Why we use this information', 'See, correct or delete', 'How we protect it', 'Decisions made by software', 'Complaints', 'oaic.gov.au', 'Indonesia', 'United States']) {
