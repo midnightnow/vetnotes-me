@@ -8,6 +8,7 @@
     import { theme } from "$lib/stores/theme";
     import { initAuth } from "$lib/stores/auth";
     import { initAuthListener } from "$lib/auth";
+    import { OPERATOR_ABN, OPERATOR_NAME } from "$lib/constants/legal";
     import { onMount } from "svelte";
 
     /* The site is client-routed, so a route change fires no browser navigation
@@ -45,5 +46,9 @@
     <main>
         <slot />
     </main>
+    <!-- Bottom padding keeps the link clear of the floating chat button on a phone. -->
+    <footer class="px-4 pt-6 pb-28 text-center text-sm">
+        {OPERATOR_NAME} · ABN {OPERATOR_ABN} · <a href="/privacy" class="underline">Privacy</a>
+    </footer>
     <SupportChat />
 </div>

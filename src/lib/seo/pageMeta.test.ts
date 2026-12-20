@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PUBLIC_PAGES, headTags, injectHead, sitemapXml, SITE_ORIGIN } from './pageMeta';
+import { PRIVACY_APPROVED } from '../constants/legal';
 
 const SHELL = '<!DOCTYPE html><html><head><meta charset="utf-8" /></head><body><div></div></body></html>';
 const read = (path: string) => readFileSync(path, 'utf8');
@@ -75,7 +76,8 @@ describe('page wording', () => {
 describe('wiring', () => {
 	it('lists every public page in the sitemap, and nothing else', () => {
 		const locs = [...sitemapXml().matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-		expect(locs).toEqual([`${SITE_ORIGIN}/`, `${SITE_ORIGIN}/pricing`, `${SITE_ORIGIN}/open`, `${SITE_ORIGIN}/press`]);
+		const expected = ['/', '/pricing', '/open', '/press', ...(PRIVACY_APPROVED ? ['/privacy'] : [])];
+		expect(locs).toEqual(expected.map((path) => SITE_ORIGIN + path));
 	});
 
 	it('names the sitemap in robots.txt', () => {
@@ -93,7 +95,7 @@ describe('wiring', () => {
 	});
 
 	it('renders the text pages on the server', () => {
-		for (const route of ['pricing', 'press', 'open']) {
+		for (const route of ['pricing', 'press', 'open', 'privacy']) {
 			expect(read(`src/routes/${route}/+page.ts`), route).toMatch(/export const ssr = true;/);
 		}
 	});

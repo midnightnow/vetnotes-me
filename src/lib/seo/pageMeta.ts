@@ -12,12 +12,20 @@
  * `routes/pricing/+page.svelte` (pinned by `pageMeta.test.ts`).
  */
 
+import { PRIVACY_APPROVED } from '$lib/constants/legal';
+
 export const SITE_ORIGIN = 'https://vetnotes.me';
 
 export interface PageMeta {
 	title: string;
 	description: string;
 }
+
+export const PRIVACY_META: PageMeta = {
+	title: 'Privacy policy | VetNotes',
+	description:
+		'What VetNotes collects, where it goes, who can see it, how long it is kept, and how to ask for a copy, a correction or deletion.'
+};
 
 /** Pages a search engine should list. The sitemap is built from this. */
 export const PUBLIC_PAGES: Record<string, PageMeta> = {
@@ -40,7 +48,9 @@ export const PUBLIC_PAGES: Record<string, PageMeta> = {
 		title: 'Press & Media — VetNotes',
 		description:
 			'Press kit and media resources for VetNotes — the AI-powered veterinary clinical documentation tool. Voice-to-SOAP draft notes that the vet checks.'
-	}
+	},
+	// Listed only once the wording is approved. Until then it is noindex.
+	...(PRIVACY_APPROVED ? { '/privacy': PRIVACY_META } : {})
 };
 
 /** Shown in the shell of the home page for readers and crawlers without scripts. */
