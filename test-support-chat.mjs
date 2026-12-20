@@ -51,12 +51,12 @@ async function run() {
         await page.waitForTimeout(500);
 
         // TEST 2: Welcome message appears
-        const welcomeMsg = page.locator('text=VetNotes Support');
+        const welcomeMsg = page.locator('text=aiva.vet notes support assistant');
         const welcomeVisible = await welcomeMsg.first().isVisible().catch(() => false);
         log('Welcome message visible', welcomeVisible);
 
         // TEST 3: Input field exists
-        const input = page.locator('input[placeholder*="Ask about VetNotes"]');
+        const input = page.locator('input[placeholder*="Ask about aiva.vet notes"]');
         const inputVisible = await input.isVisible().catch(() => false);
         log('Text input field visible', inputVisible);
 

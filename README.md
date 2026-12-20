@@ -1,18 +1,19 @@
-# VetNotes
+# aiva.vet notes
 
-VetNotes is a consult scribe for veterinarians. You talk through the consult, and VetNotes drafts a
+aiva.vet notes is a consult scribe for veterinarians. You talk through the consult, and it drafts a
 SOAP note for you to review, then copy into your practice system or export as a `.vet` file.
-The code is open source (MIT). The hosted app runs at **[vetnotes.me](https://vetnotes.me)**.
+The code is open source (MIT). The public address is
+aiva.vet/notes. The app itself runs at **[vetnotes.me](https://vetnotes.me)**.
 
 ---
 
-## Plans (as sold on vetnotes.me/pricing)
+## Plans (as sold on the [pricing page](https://vetnotes.me/pricing))
 
 | Plan | Price | What you get |
 |------|-------|--------------|
-| **VetNotes Pro** (the scribe) | A$49/mo per vet, after a free 30-day pilot set up by hand | AI drafts the SOAP note from what you say (cloud structuring). You check it and copy it across, or send it to VetSorcery. |
+| **aiva.vet notes Pro** (the scribe) | A$49/mo per vet, after a free 30-day pilot set up by hand | AI drafts the SOAP note from what you say (cloud structuring). You check it and copy it across, or send it to VetSorcery. |
 | **CPD Academy** | Free cases; paid certification not yet on sale | Clinical cases with scoring and a self-directed study record. **Not accredited CPD.** |
-| **[VetSorcery](https://vetsorcery.com)** | From A$199/mo for the first vet, A$100 per additional vet | The full practice-management system. VetNotes Pro is included. |
+| **[VetSorcery](https://vetsorcery.com)** | From A$199/mo for the first vet, A$100 per additional vet | The full practice-management system. aiva.vet notes Pro is included. |
 
 The editor also opens without an account or a plan. It then structures notes locally with keyword
 rules, not AI, unless you paste your own Gemini API key in Settings. That is not a plan and it is not
@@ -27,7 +28,7 @@ RxWorks, IDEXX Neo or other PMS. For those, copy the note across.
 
 - **Speech-to-text** uses the browser's Web Speech API. In Chrome and Edge the browser sends the
   audio to its vendor's speech service (Google or Microsoft). It is **not** transcribed on your
-  device, and VetNotes cannot redact it before that happens.
+  device, and aiva.vet notes cannot redact it before that happens.
 - **PII redaction** (`src/lib/utils/redactor.ts`) runs in the browser on the *transcript text*,
   masking phone numbers, email addresses and street addresses in common written formats before the
   text is structured (all three paths). It is pattern matching and misses some, for example an
@@ -35,8 +36,8 @@ RxWorks, IDEXX Neo or other PMS. For those, copy the note across.
   editor does not turn that option on.
 - **Your own Gemini key** (Settings) sends the redacted transcript from the browser straight to
   Google's Gemini API under your key and Google's terms for that key. It does not pass through the
-  VetNotes server.
-- **Cloud SOAP structuring** (paid plan or pilot) sends the redacted transcript to the VetNotes server
+  aiva.vet notes server.
+- **Cloud SOAP structuring** (paid plan or pilot) sends the redacted transcript to the aiva.vet notes server
   (`/api/soap/structure`), which calls Google Vertex AI (Gemini). No AI key is shipped in the browser.
 - **Local structuring** (no plan, or whenever the cloud path is unavailable) uses keyword rules in
   the browser. The status line says which path produced the note.
@@ -61,7 +62,7 @@ Cloud structuring and payments need server configuration and Google Cloud creden
 
 ## The .vet format
 
-VetNotes can export a note as a `.vet` file, a JSON format for veterinary clinical records, so notes
+aiva.vet notes can export a note as a `.vet` file, a JSON format for veterinary clinical records, so notes
 are portable.
 
 ---

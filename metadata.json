@@ -1,5 +1,5 @@
 {
-  "name": "VetNotes ME",
+  "name": "aiva.vet notes",
   "description": "Veterinary clinical notes and CPD management application",
   "requestFramePermissions": [
     "microphone"

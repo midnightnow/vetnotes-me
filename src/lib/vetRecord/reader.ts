@@ -20,11 +20,11 @@ export type ReaderOutcome =
   | { kind: 'legacy'; message: string }
   | { kind: 'unreadable'; message: string };
 
-const NOT_A_FILE = "This isn't a VetNotes file. A VetNotes file ends in .vet and is made by VetSorcery or VetNotes.";
+const NOT_A_FILE = "This isn't a valid .vet file. A .vet file is made by VetSorcery or aiva.vet notes.";
 
 export async function readVetnotesFile(text: string): Promise<ReaderOutcome> {
   if (new Blob([text]).size > MAX_FILE_BYTES) {
-    return { kind: 'unreadable', message: 'This file is too large to be a VetNotes file.' };
+    return { kind: 'unreadable', message: 'This file is too large to be a .vet file.' };
   }
   let data: unknown;
   try {
@@ -41,7 +41,7 @@ export async function readVetnotesFile(text: string): Promise<ReaderOutcome> {
     if (typeof d.version === 'string' && (d.type === 'soap_note' || d.version === '0.46.0')) {
       return {
         kind: 'legacy',
-        message: "This is an older VetNotes export. It has no author, sign-off or integrity check, so it can't be checked or shown as a record. Ask the sender for a new VetNotes file.",
+        message: "This is an older .vet export. It has no author, sign-off or integrity check, so it can't be checked or shown as a record. Ask the sender for a new .vet file.",
       };
     }
     return { kind: 'unreadable', message: NOT_A_FILE };

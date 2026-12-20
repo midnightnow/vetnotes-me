@@ -5,7 +5,7 @@
 </script>
 
 <svelte:head>
-  <title>{document.title || 'CPD Document'} | VetNotes</title>
+  <title>{document.title || 'CPD Document'} | aiva.vet notes</title>
 </svelte:head>
 
 <div class="case-detail">

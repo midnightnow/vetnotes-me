@@ -22,34 +22,34 @@ export interface PageMeta {
 /** Pages a search engine should list. The sitemap is built from this. */
 export const PUBLIC_PAGES: Record<string, PageMeta> = {
 	'/': {
-		title: 'VetNotes | Scribe for vets: a draft SOAP note from what you say',
+		title: 'aiva.vet notes | Scribe for vets: draft SOAP notes you check',
 		description:
-			'VetNotes drafts a SOAP note from what you say in the consult. You check it and paste it into your own practice system. A$49 a month per vet, after a free 30-day pilot with no card.'
+			'aiva.vet notes drafts a SOAP note from what you say. You check it and paste it into your own practice system. A$49 a month per vet, after a free 30-day pilot with no card.'
 	},
 	'/pricing': {
-		title: 'Pricing | VetNotes',
+		title: 'Pricing | aiva.vet notes',
 		description:
-			'The VetNotes scribe is A$49 a month per vet, after a free 30-day pilot with no card. CPD Academy cases are free. Practice-management plans are on vetsorcery.com.'
+			'The aiva.vet notes scribe is A$49 a month per vet, after a free 30-day pilot with no card. CPD Academy cases are free. Practice-management plans are on vetsorcery.com.'
 	},
 	'/open': {
-		title: 'Open a VetNotes file — free reader | VetNotes',
+		title: 'Open a .vet file — free reader | aiva.vet notes',
 		description:
-			'Open, check, print and copy a VetNotes referral or history file. Free, no account, and the file never leaves your computer.'
+			'Open, check, print and copy a .vet referral or history file. Free, no account, and the file never leaves your computer.'
 	},
 	'/press': {
-		title: 'Press & Media — VetNotes',
+		title: 'Press & Media — aiva.vet notes',
 		description:
-			'Press kit and media resources for VetNotes — the AI-powered veterinary clinical documentation tool. Voice-to-SOAP draft notes that the vet checks.'
+			'Press kit and media resources for aiva.vet notes — the AI-powered veterinary clinical documentation tool. Voice-to-SOAP draft notes that the vet checks.'
 	}
 };
 
 /** Shown in the shell of the home page for readers and crawlers without scripts. */
 const HOME_NOSCRIPT = `<noscript>
 <div style="max-width:40rem;margin:3rem auto;padding:0 1rem;font-family:system-ui,sans-serif;line-height:1.5">
-<h1>VetNotes: a scribe for vets</h1>
-<p>VetNotes drafts a SOAP note from what you say in the consult. It is a draft: you check it, paste it into your own practice system and sign it there.</p>
-<p>The scribe is A$49 a month per vet, after a free 30-day pilot with no card. See <a href="/pricing">pricing</a>, or <a href="/open">open a VetNotes file</a> with the free reader.</p>
-<p>The editor needs JavaScript. Turn it on to use VetNotes.</p>
+<h1>aiva.vet notes: a scribe for vets</h1>
+<p>aiva.vet notes drafts a SOAP note from what you say in the consult. It is a draft: you check it, paste it into your own practice system and sign it there.</p>
+<p>The scribe is A$49 a month per vet, after a free 30-day pilot with no card. See <a href="/pricing">pricing</a>, or <a href="/open">open a .vet file</a> with the free reader.</p>
+<p>The editor needs JavaScript. Turn it on to use aiva.vet notes.</p>
 </div>
 </noscript>`;
 
@@ -77,7 +77,7 @@ export function headTags(pathname: string, hasTitle: boolean): string {
 	const meta = PUBLIC_PAGES[path];
 	if (!meta) {
 		const tags = ['<meta name="robots" content="noindex">'];
-		if (!hasTitle) tags.unshift('<title>VetNotes</title>');
+		if (!hasTitle) tags.unshift('<title>aiva.vet notes</title>');
 		return tags.join('\n');
 	}
 	const url = SITE_ORIGIN + (path === '/' ? '/' : path);
@@ -88,7 +88,7 @@ export function headTags(pathname: string, hasTitle: boolean): string {
 	}
 	tags.push(`<link rel="canonical" href="${url}">`);
 	tags.push('<meta property="og:type" content="website">');
-	tags.push('<meta property="og:site_name" content="VetNotes">');
+	tags.push('<meta property="og:site_name" content="aiva.vet notes">');
 	tags.push(`<meta property="og:title" content="${esc(meta.title)}">`);
 	tags.push(`<meta property="og:description" content="${esc(meta.description)}">`);
 	tags.push(`<meta property="og:url" content="${url}">`);

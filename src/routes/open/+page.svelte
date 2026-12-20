@@ -33,7 +33,7 @@
         let next: ReaderOutcome;
         try {
             next = file.size > MAX_FILE_BYTES
-                ? { kind: 'unreadable', message: 'This file is too large to be a VetNotes file.' }
+                ? { kind: 'unreadable', message: 'This file is too large to be a .vet file.' }
                 : await readVetnotesFile(await file.text());
         } catch {
             next = { kind: 'unreadable', message: 'This file could not be read.' };
@@ -75,14 +75,14 @@
 </script>
 
 <svelte:head>
-    <title>Open a VetNotes file — free reader | VetNotes</title>
-    <meta name="description" content="Open, check, print and copy a VetNotes referral or history file. Free, no account, and the file never leaves your computer." />
+    <title>Open a .vet file — free reader | aiva.vet notes</title>
+    <meta name="description" content="Open, check, print and copy a .vet referral or history file. Free, no account, and the file never leaves your computer." />
 </svelte:head>
 
 <div class="min-h-screen bg-slate-50 text-slate-900">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-6">
         <header class="space-y-2 print:hidden">
-            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Open a VetNotes file</h1>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Open a .vet file</h1>
             <p class="text-slate-600">
                 Read a referral or history another clinic sent you: the original notes word for word, with who wrote
                 them and when. <strong>Free, no account.</strong> The file stays on this computer; nothing is uploaded.
@@ -106,7 +106,7 @@
                     data-testid="open-input"
                 />
                 <span class="block text-lg font-semibold">{busy ? 'Reading…' : 'Choose a .vet file, or drop it here'}</span>
-                <span class="mt-1 block text-sm text-slate-500">VetNotes files are made by VetSorcery and VetNotes.</span>
+                <span class="mt-1 block text-sm text-slate-500">.vet files are made by VetSorcery and aiva.vet notes.</span>
             </label>
         {:else}
             <div class="flex flex-wrap items-center gap-2 print:hidden">
@@ -147,7 +147,7 @@
                 </article>
             {:else if outcome.kind === 'invalid'}
                 <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-red-900" data-testid="open-invalid">
-                    <p class="font-semibold">This file doesn't follow the VetNotes format, so it isn't shown.</p>
+                    <p class="font-semibold">This file doesn't follow the .vet format, so it isn't shown.</p>
                     <p class="mt-1 text-sm">Ask the sender for a new copy. What is wrong:</p>
                     <ul class="mt-2 list-disc pl-5 text-sm font-mono">
                         {#each outcome.errors.slice(0, 12) as error}

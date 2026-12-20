@@ -39,9 +39,9 @@ describe('one scribe price: A$49 a month per vet', () => {
 		expect(shown).toMatch(/No card/);
 	});
 
-	it('exactly three cards, and the scribe is the only VetNotes plan', () => {
+	it('exactly three cards, and the scribe is the only aiva.vet notes plan', () => {
 		expect([...shown.matchAll(/\bname: ['"]([^'"]+)['"]/g)].map((m) => m[1])).toEqual([
-			'VetNotes Pro',
+			'aiva.vet notes Pro',
 			'CPD Academy',
 			'VetSorcery Practice OS'
 		]);
@@ -63,10 +63,10 @@ describe('one scribe price: A$49 a month per vet', () => {
 		const offenders = walk('src')
 			.filter((f) => f.endsWith('.svelte'))
 			.filter((f) =>
-				/buy\.stripe\.com|VetNotes Basic|\$\s?10(?![\d,.]\d)\b|free (while in|during) beta/i.test(readFileSync(f, 'utf8'))
+				/buy\.stripe\.com|(?:VetNotes|aiva\.vet notes) Basic|\$\s?10(?![\d,.]\d)\b|free (while in|during) beta/i.test(readFileSync(f, 'utf8'))
 			);
 		expect(offenders).toEqual([]);
-		expect(readme).not.toMatch(/VetNotes Basic|buy\.stripe\.com/);
+		expect(readme).not.toMatch(/(?:VetNotes|aiva\.vet notes) Basic|buy\.stripe\.com/);
 	});
 
 	it('no free plan under another name', () => {
@@ -108,7 +108,7 @@ describe('one scribe price: A$49 a month per vet', () => {
 	it('the pilot is asked for by email, and the ticket form is nowhere on the page', () => {
 		expect(shown).toMatch(/const PILOT_MAILTO =\s*`mailto:\$\{PILOT_EMAIL\}\?subject=/);
 		expect(shown).toContain('href: PILOT_MAILTO');
-		expect(shown).toContain('Email address you will sign in to VetNotes with: \\r\\n');
+		expect(shown).toContain('Email address you will sign in to aiva.vet notes with: \\r\\n');
 		expect(shown).not.toMatch(/: \\n/);
 		expect(shown).not.toMatch(/\/tickets/);
 	});

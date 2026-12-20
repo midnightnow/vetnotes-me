@@ -36,7 +36,7 @@
     onMount(() => {
         messages = [{
             role: 'model',
-            text: "Hi! I'm VetNotes Support. I can help with recording issues, SOAP structuring, API key setup, templates, and more. How can I help?",
+            text: "Hi! I'm the aiva.vet notes support assistant. I can help with recording issues, SOAP structuring, API key setup, templates, and more. How can I help?",
             timestamp: Date.now()
         }];
     });
@@ -335,12 +335,12 @@
         <div class="flex items-center justify-between px-4 py-3 bg-blue-600/20 border-b border-white/10 shrink-0">
             <div class="flex items-center gap-2">
                 <div class="w-8 h-8 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center shrink-0">
-                    <span class="text-white text-xs font-bold">VN</span>
+                    <span class="text-white text-xs font-bold">AV</span>
                 </div>
                 <div>
                     <p class="text-sm font-bold text-white flex items-center gap-1.5">
                         <span class="w-2 h-2 bg-green-400 rounded-full {isListening ? 'animate-pulse bg-red-400' : ''}"></span>
-                        VetNotes AI
+                        aiva.vet notes AI
                     </p>
                     <p class="text-[10px] text-white/40">
                         {#if isListening && voiceIdleCountdown !== null}
@@ -378,7 +378,7 @@
                     <div class="max-w-[85%]">
                         <div class="px-3 py-2 rounded-xl text-sm leading-relaxed whitespace-pre-line {msg.role === 'user' ? 'bg-blue-600 text-white' : 'bg-white/5 text-white/80 border border-white/10'}">
                             {#if msg.role === 'model'}
-                                <p class="text-[10px] text-blue-400 font-semibold mb-1">VetNotes AI</p>
+                                <p class="text-[10px] text-blue-400 font-semibold mb-1">aiva.vet notes AI</p>
                             {/if}
                             {msg.text}
                         </div>
@@ -447,7 +447,7 @@
                     type="text"
                     bind:value={inputText}
                     onkeydown={handleKeydown}
-                    placeholder={isListening ? 'Listening…' : 'Ask about VetNotes…'}
+                    placeholder={isListening ? 'Listening…' : 'Ask about aiva.vet notes…'}
                     class="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-blue-500 transition-colors"
                 />
 
