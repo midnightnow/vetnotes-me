@@ -82,16 +82,16 @@
 </script>
 
 <svelte:head>
-  <title>Create Account | VetNotes</title>
+  <title>Create Account | aiva.vet notes</title>
 </svelte:head>
 
 <div class="min-h-screen flex items-center justify-center bg-slate-950 p-4 font-sans text-slate-100">
   <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
     <div class="text-center mb-6">
       <div class="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg shadow-blue-500/20">
-        <span class="text-white text-xl font-bold">VN</span>
+        <span class="text-white text-xl font-bold">AV</span>
       </div>
-      <h1 class="text-2xl font-bold text-white tracking-tight">Create your VetNotes account</h1>
+      <h1 class="text-2xl font-bold text-white tracking-tight">Create your aiva.vet notes account</h1>
       <p class="text-sm text-slate-400 mt-1">Get started with clinical scribe tools & CPD Academy</p>
     </div>
 

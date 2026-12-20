@@ -387,8 +387,8 @@
     function localFallbackReason(e: unknown): string {
         if (e instanceof CloudStructuringUnavailable) {
             switch (e.reason) {
-                case "signed_out": return "the AI draft needs sign-in, plus the free pilot or the plan, A$49 a month per vet (vetnotes.me/pricing)";
-                case "not_pro": return "the AI draft needs the free pilot or the plan, A$49 a month per vet (vetnotes.me/pricing)";
+                case "signed_out": return "the AI draft needs sign-in, plus the free pilot or the plan, A$49 a month per vet (aiva.vet/notes)";
+                case "not_pro": return "the AI draft needs the free pilot or the plan, A$49 a month per vet (aiva.vet/notes)";
                 case "not_configured": return "cloud AI unavailable";
                 case "rate_limited": return "cloud AI busy, try again shortly";
             }
@@ -537,11 +537,11 @@
     <header class="flex flex-wrap justify-between items-center gap-y-3 mb-8 border-b border-white/5 pb-6">
         <div class="flex items-center space-x-4">
             <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center shadow-lg">
-                <span class="text-white font-bold">VN</span>
+                <span class="text-white font-bold">AV</span>
             </div>
             <div>
                 <h1 class="text-xl font-bold tracking-tight text-white/90">
-                    VetNotes<span class="text-blue-400">.me</span>
+                    aiva<span class="text-blue-400">.vet</span> notes
                 </h1>
                 <p class="text-[11px] text-white/40">
                     Open-source clinical documentation
@@ -594,7 +594,7 @@
                 </div>
                 <p class="text-xs text-white/40 font-semibold mb-2">AI</p>
                 <p class="text-xs text-white/40 mb-6 leading-relaxed">
-                    Cloud SOAP structuring is included with VetNotes Pro — there is nothing to set up here.
+                    Cloud SOAP structuring is included with aiva.vet notes Pro — there is nothing to set up here.
                     If you'd rather run AI usage through your own Google AI account, paste a
                     <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-blue-400 underline">Gemini API key</a>
                     below and it will be used instead of ours.
@@ -603,7 +603,7 @@
                     <div>
                         <label for="gemini-key-input" class="block text-xs text-gray-500 font-semibold mb-2">Your Gemini API key (optional)</label>
                         <!-- svelte-ignore a11y-autofocus -->
-                        <input id="gemini-key-input" type="password" autofocus bind:value={aivaApiKey} placeholder="Optional — leave empty to use VetNotes cloud AI (Pro)" class="w-full bg-black/50 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-500"/>
+                        <input id="gemini-key-input" type="password" autofocus bind:value={aivaApiKey} placeholder="Optional — leave empty to use our cloud AI (Pro)" class="w-full bg-black/50 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-500"/>
                     </div>
                 </div>
                 <div class="mt-8 flex justify-end">
@@ -810,7 +810,7 @@
     </main>
 
     <footer class="mt-20 mb-12 text-center">
-        <p class="text-white/20 text-xs">VetNotes Web &copy; 2026 · Built for clinicians</p>
+        <p class="text-white/20 text-xs">aiva.vet notes &copy; 2026 · Built for clinicians</p>
     </footer>
 
     <AxisPickerModal type={activeAxisType || "pathology"} isOpen={showAxisPicker} on:save={handleAxisSave} on:cancel={() => { showAxisPicker = false; activeAxisType = null; }} />

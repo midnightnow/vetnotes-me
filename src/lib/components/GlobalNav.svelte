@@ -35,10 +35,10 @@
             <div
                 class="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg flex items-center justify-center shadow-lg shadow-blue-500/20"
             >
-                <span class="text-white text-xs font-bold">VN</span>
+                <span class="text-white text-xs font-bold">AV</span>
             </div>
             <span class="text-lg font-bold tracking-tight hidden md:block">
-                VetNotes<span class="text-blue-400">.me</span>
+                aiva<span class="text-blue-400">.vet</span> notes
             </span>
         </a>
 

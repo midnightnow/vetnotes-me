@@ -21,8 +21,8 @@
 </script>
 
 <svelte:head>
-    <title>Press & Media — VetNotes</title>
-    <meta name="description" content="Press kit and media resources for VetNotes — the AI-powered veterinary clinical documentation tool. Voice-to-SOAP draft notes that the vet checks." />
+    <title>Press & Media — aiva.vet notes</title>
+    <meta name="description" content="Press kit and media resources for aiva.vet notes — the AI-powered veterinary clinical documentation tool. Voice-to-SOAP draft notes that the vet checks." />
 </svelte:head>
 
 <div class="min-h-screen bg-slate-950 text-gray-100">
@@ -32,9 +32,9 @@
         <nav class="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
             <a href="/" class="flex items-center gap-2">
                 <div class="w-7 h-7 bg-emerald-600 rounded-lg flex items-center justify-center">
-                    <span class="text-white text-[9px] font-black">VN</span>
+                    <span class="text-white text-[9px] font-black">AV</span>
                 </div>
-                <span class="font-bold text-white text-sm">VetNotes</span>
+                <span class="font-bold text-white text-sm">aiva.vet notes</span>
             </a>
             <div class="flex items-center gap-5">
                 <a href="/" class="text-sm text-gray-400 hover:text-white transition-colors">Home</a>
@@ -59,7 +59,7 @@
 
         <!-- About VetNotes -->
         <section class="space-y-6">
-            <h2 class="text-xl font-bold text-white">About VetNotes</h2>
+            <h2 class="text-xl font-bold text-white">About aiva.vet notes</h2>
             <div class="grid md:grid-cols-2 gap-4">
                 <div class="p-6 bg-slate-900 border border-slate-800 rounded-xl">
                     <div class="text-[10px] uppercase tracking-widest font-semibold text-emerald-400 mb-2">What It Is</div>
@@ -90,7 +90,7 @@
                 <div class="p-6 bg-slate-900 border border-slate-800 rounded-xl">
                     <div class="text-[10px] uppercase tracking-widest font-semibold text-emerald-400 mb-2">Ecosystem</div>
                     <p class="text-gray-300 text-sm leading-relaxed">
-                        Part of the AIVA product family. Standalone at vetnotes.me, or integrated as the 
+                        Part of the AIVA product family. Standalone at aiva.vet/notes, or integrated as the
                         documentation engine inside VetSorcery practice management.
                     </p>
                 </div>
@@ -116,7 +116,7 @@
             <div class="space-y-4">
                 <div class="p-5 border-l-4 border-emerald-500 bg-emerald-950/30 rounded-r-xl">
                     <p class="text-gray-200 font-medium italic text-sm">
-                        "You talk through the consult and VetNotes drafts the SOAP note. You check it, then
+                        "You talk through the consult and aiva.vet notes drafts the SOAP note. You check it, then
                         paste it into your own practice system."
                     </p>
                 </div>
@@ -168,9 +168,9 @@
                         <h3 class="text-lg font-bold text-white mb-1">Dr. Dallas McMillan, BVSc</h3>
                         <p class="text-sm text-emerald-400 font-medium mb-3">Veterinarian & Founder, AIVA Pty Ltd</p>
                         <p class="text-gray-400 text-sm leading-relaxed">
-                            A practicing veterinarian with 25 years of clinical experience who built VetNotes 
+                            A practicing veterinarian with 25 years of clinical experience who built aiva.vet notes
                             because he was tired of spending more time typing notes than examining patients. 
-                            VetNotes is the documentation engine that powers VetSorcery, available standalone 
+                            aiva.vet notes is the documentation engine that powers VetSorcery, available standalone
                             for any vet regardless of their practice management system.
                         </p>
                     </div>
@@ -187,7 +187,7 @@
                     <p class="text-xs text-gray-500">AI practice management — voice scribe, billing, scheduling</p>
                 </a>
                 <div class="p-4 border border-emerald-700 rounded-xl bg-emerald-950/30">
-                    <h3 class="font-bold text-emerald-400 text-sm mb-1">VetNotes ← You are here</h3>
+                    <h3 class="font-bold text-emerald-400 text-sm mb-1">aiva.vet notes ← You are here</h3>
                     <p class="text-xs text-gray-500">Standalone AI clinical documentation</p>
                 </div>
                 <a href="https://aivet.dev" target="_blank" rel="noopener noreferrer" class="p-4 border border-slate-800 rounded-xl hover:border-emerald-700 transition-colors group bg-slate-900">

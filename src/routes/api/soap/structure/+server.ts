@@ -49,7 +49,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	}
 
 	if (!(await hasProEntitlement(locals.user.uid))) {
-		return json({ success: false, pro: false, error: 'Cloud structuring is part of VetNotes Pro.' }, { status: 403 });
+		return json({ success: false, pro: false, error: 'Cloud structuring is part of aiva.vet notes Pro.' }, { status: 403 });
 	}
 	if (overLimit(locals.user.uid)) {
 		return json({ success: false, error: 'Too many requests — try again in a few minutes.' }, { status: 429 });

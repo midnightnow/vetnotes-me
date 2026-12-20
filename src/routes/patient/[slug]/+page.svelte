@@ -84,7 +84,7 @@
     
     <!-- HEADER -->
     <div class="bg-blue-600 px-8 py-6 text-white text-center">
-        <h1 class="text-3xl font-bold tracking-tight">VetNotes</h1>
+        <h1 class="text-3xl font-bold tracking-tight">aiva.vet notes</h1>
         <p class="text-blue-100 mt-2">Clinical Consultation Record • Privacy-First</p>
     </div>
 
@@ -140,7 +140,7 @@
         <!-- Footer -->
         <div class="mt-16 border-t border-gray-100 pt-8 text-center">
             <p class="text-xs text-gray-400">
-                Generated via VetNotes Open Source • Local-First Clinical Intelligence
+                Generated via aiva.vet notes Open Source • Local-First Clinical Intelligence
             </p>
             <p class="text-[10px] text-gray-300 mt-2">
                 Timestamp: {new Date(patientContext.metadata.timestamp).toLocaleString()} • Version: {patientContext.metadata.version}

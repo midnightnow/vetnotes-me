@@ -23,10 +23,10 @@
     <div class="w-full max-w-sm text-center space-y-8">
       <div class="space-y-4">
         <div class="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center mx-auto shadow-lg shadow-blue-500/20">
-          <span class="text-white text-2xl font-bold">VN</span>
+          <span class="text-white text-2xl font-bold">AV</span>
         </div>
         <h1 class="text-2xl font-bold text-white tracking-tight">
-          VetNotes<span class="text-blue-400">.me</span>
+          aiva<span class="text-blue-400">.vet</span> notes
         </h1>
         <p class="text-sm text-white/50 leading-relaxed">
           Open-source clinical documentation.<br/>

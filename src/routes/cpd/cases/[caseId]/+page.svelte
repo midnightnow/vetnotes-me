@@ -277,7 +277,7 @@
 </script>
 
 <svelte:head>
-  <title>CPD Case — {data.publicCase?.title || 'Clinical Module'} | VetNotes</title>
+  <title>CPD Case — {data.publicCase?.title || 'Clinical Module'} | aiva.vet notes</title>
   <meta name="description" content="Interactive CPD clinical case assessment for veterinary practitioners." />
 </svelte:head>
 
@@ -384,7 +384,7 @@
         <div class="step-body centering">
           <h3>Step 3: Reveal AI Assessment</h3>
           <div class="reveal-gate-card">
-            <p class="instruction">Your reasoning is locked. The system is ready to cross-analyze your inputs with VetNotes AI automated findings.</p>
+            <p class="instruction">Your reasoning is locked. The system is ready to cross-analyze your inputs with aiva.vet notes AI automated findings.</p>
             <p class="timing-note">⏱ A minimum 2-minute image review period is enforced for assessment integrity.</p>
           </div>
           <button class="btn btn-reveal" disabled={isLoading} on:click={requestReveal}>

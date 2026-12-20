@@ -77,7 +77,7 @@
   const PILOT_EMAIL = 'hello@aiva.vet';
   const PILOT_MAILTO =
     `mailto:${PILOT_EMAIL}?subject=${encodeURIComponent('Free 30-day scribe pilot')}` +
-    `&body=${encodeURIComponent('Clinic: \r\nVet: \r\nMobile: \r\nEmail address you will sign in to VetNotes with: \r\nBest time for a call: \r\n')}`;
+    `&body=${encodeURIComponent('Clinic: \r\nVet: \r\nMobile: \r\nEmail address you will sign in to aiva.vet notes with: \r\nBest time for a call: \r\n')}`;
 
   // Subscribe stays hidden until the owner has approved terms, privacy and a refund policy and
   // switched on the Stripe Customer Portal for cancelling (owner, 2026-12-18). Until then the only
@@ -86,7 +86,7 @@
 
   const tiers = [
     {
-      name: 'VetNotes Pro',
+      name: 'aiva.vet notes Pro',
       price: 'A$49',
       period: 'a month per vet',
       tagline: 'The scribe. Free 30-day pilot first, set up with you by the vet who built it. No card.',
@@ -126,7 +126,7 @@
         'Appointments, boards and patient records',
         'Billing staged straight from the clinical plan',
         'Dental charting and S8 controlled-drug register',
-        'VetNotes included in practice workflows'
+        'aiva.vet notes included in practice workflows'
       ],
       cta: { label: 'See practice plans', href: 'https://vetsorcery.com/pricing', external: true },
       secondary: { label: 'Try the live demo', href: 'https://vetsorcery.com/demo', external: true },
@@ -137,10 +137,10 @@
 </script>
 
 <svelte:head>
-  <title>Pricing | VetNotes</title>
+  <title>Pricing | aiva.vet notes</title>
   <meta
     name="description"
-    content="The VetNotes scribe is A$49 a month per vet, after a free 30-day pilot with no card. CPD Academy cases are free. Practice-management plans are on vetsorcery.com."
+    content="The aiva.vet notes scribe is A$49 a month per vet, after a free 30-day pilot with no card. CPD Academy cases are free. Practice-management plans are on vetsorcery.com."
   />
 </svelte:head>
 

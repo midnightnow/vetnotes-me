@@ -34,7 +34,7 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
 	const priceId = env.VETNOTES_PRO_PRICE_ID;
 	if (!secret || !priceId) {
 		return json(
-			{ success: false, configured: false, error: 'VetNotes Pro checkout is not yet configured.' },
+			{ success: false, configured: false, error: 'aiva.vet notes Pro checkout is not yet configured.' },
 			{ status: 503 }
 		);
 	}

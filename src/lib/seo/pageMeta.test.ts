@@ -9,13 +9,13 @@ describe('injectHead', () => {
 	it('gives the empty home shell a title, description, canonical link and readable text', () => {
 		const out = injectHead(SHELL, '/');
 		expect(out).toContain(`<title>${PUBLIC_PAGES['/'].title}</title>`);
-		expect(out).toContain('<meta name="description" content="VetNotes drafts a SOAP note');
+		expect(out).toContain('<meta name="description" content="aiva.vet notes drafts a SOAP note');
 		expect(out).toContain('<link rel="canonical" href="https://vetnotes.me/">');
-		expect(out).toMatch(/<noscript>[\s\S]*<h1>VetNotes: a scribe for vets<\/h1>[\s\S]*<\/noscript>\s*<\/body>/);
+		expect(out).toMatch(/<noscript>[\s\S]*<h1>aiva\.vet notes: a scribe for vets<\/h1>[\s\S]*<\/noscript>\s*<\/body>/);
 	});
 
 	it('does not add a second title or description to a page that rendered its own', () => {
-		const rendered = SHELL.replace('</head>', '<title>Pricing | VetNotes</title><meta name="description" content="x"></head>');
+		const rendered = SHELL.replace('</head>', '<title>Pricing | aiva.vet notes</title><meta name="description" content="x"></head>');
 		const out = injectHead(rendered, '/pricing');
 		expect(out.match(/<title/g)).toHaveLength(1);
 		expect(out.match(/name="description"/g)).toHaveLength(1);
@@ -32,7 +32,7 @@ describe('injectHead', () => {
 			const out = injectHead(SHELL, path);
 			expect(out, path).toContain('<meta name="robots" content="noindex">');
 			expect(out, path).not.toContain('rel="canonical"');
-			expect(out, path).toContain('<title>VetNotes</title>');
+			expect(out, path).toContain('<title>aiva.vet notes</title>');
 		}
 	});
 
@@ -41,7 +41,7 @@ describe('injectHead', () => {
 	});
 
 	it('escapes quotes and angle brackets in the tag text', () => {
-		expect(headTags('/press', false)).toContain('<title>Press &amp; Media — VetNotes</title>');
+		expect(headTags('/press', false)).toContain('<title>Press &amp; Media — aiva.vet notes</title>');
 	});
 });
 
