@@ -12,15 +12,28 @@
 import type { Handle } from '@sveltejs/kit';
 import { getAuth } from 'firebase-admin/auth';
 import { getApps, initializeApp, applicationDefault } from 'firebase-admin/app';
+import { injectHead } from '$lib/seo/pageMeta';
+
+/**
+ * Pages are sent as an empty shell (the root layout turns server rendering
+ * off), so the title, description and canonical link are added here. The page
+ * head arrives in the first chunk, and injectHead leaves a chunk without
+ * `</head>` or `</body>` alone.
+ */
+const withHead = (pathname: string) => ({
+  transformPageChunk: ({ html }: { html: string }) => injectHead(html, pathname)
+});
 
 export const handle: Handle = async ({ event, resolve }) => {
+  const page = withHead(event.url.pathname);
+
   // Ensure Firebase Admin is initialized
   if (getApps().length === 0) {
     try {
       initializeApp({ credential: applicationDefault() });
     } catch {
       // If credentials aren't available, skip auth verification
-      return resolve(event);
+      return resolve(event, page);
     }
   }
 
@@ -48,5 +61,5 @@ export const handle: Handle = async ({ event, resolve }) => {
     }
   }
 
-  return resolve(event);
+  return resolve(event, page);
 };
