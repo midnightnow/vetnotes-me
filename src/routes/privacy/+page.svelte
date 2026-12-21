@@ -160,7 +160,7 @@
     <h2>Support chat</h2>
     <p>
       Messages in the chat bubble are answered by Google's Gemini AI, a different Google service from the one that
-      drafts notes. Google says it keeps these messages and replies for 55 days to check for misuse, and that
+      drafts notes. We use a paid Gemini plan, and Google says it does not use these messages to improve its products. It keeps these messages and replies for 55 days to check for misuse, and that
       authorised staff may review them. We save your message, the reply and the page you were on and, if you are signed
       in, your name, email address and account ID. A chat can also become a support ticket, which is saved and emailed
       to our team.
