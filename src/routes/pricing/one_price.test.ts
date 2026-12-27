@@ -91,17 +91,9 @@ describe('one scribe price: A$49 a month per vet', () => {
 		expect(card.indexOf('{tier.secondary.label}')).toBeLessThan(card.indexOf('onclick={startProCheckout}'));
 	});
 
-	it('after paying, the page says so and does not offer Subscribe again', () => {
-		expect(shown).toMatch(/paid = q\.get\('pro_paid'\) === '1'/);
-		const card = proCard();
-		expect(card.indexOf('{#if paid}')).toBeGreaterThan(-1);
-		expect(card.indexOf('{#if paid}')).toBeLessThan(card.indexOf('onclick={startProCheckout}'));
-		// The button sits in the else branch of that {#if paid} (now {:else if SUBSCRIBE_OPEN}), not after it.
-		const between = card.slice(card.indexOf('{#if paid}'), card.indexOf('onclick={startProCheckout}'));
-		expect(between).toContain('{:else if SUBSCRIBE_OPEN}');
-		expect((between.match(/\{#if\b/g) ?? []).length - (between.match(/\{\/if\}/g) ?? []).length).toBe(1);
-		// The paid flag is only a URL: the wording stays conditional and the flag leaves the address bar.
-		expect(shown).toMatch(/If you have just paid/);
+	it('uses server-confirmed status for the payment notice and clears the return flag', () => {
+		expect(shown).toContain("paidFlag = query.get('pro_paid') === '1'");
+		expect(proCard()).toContain("proView.cta === 'checking'");
 		expect(shown).toContain('window.history.replaceState');
 	});
 
@@ -136,9 +128,9 @@ describe('one scribe price: A$49 a month per vet', () => {
 	});
 
 	it('hides Subscribe until terms are approved: only the free pilot is offered', () => {
-		expect(pricing).toMatch(/const SUBSCRIBE_OPEN = false;/);
+		expect(readFileSync('src/lib/billing/availability.ts', 'utf8')).toContain('export const SUBSCRIBE_OPEN = false;');
 		const card = proCard();
-		expect(card).toMatch(/\{:else if SUBSCRIBE_OPEN\}/);
-		expect(card.indexOf('{:else if SUBSCRIBE_OPEN}')).toBeLessThan(card.indexOf('onclick={startProCheckout}'));
+		expect(card).toMatch(/\{#if SUBSCRIBE_OPEN\}/);
+		expect(card.indexOf('{#if SUBSCRIBE_OPEN}')).toBeLessThan(card.indexOf('onclick={startProCheckout}'));
 	});
 });

@@ -6,6 +6,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { mount, unmount, flushSync } from 'svelte';
 
 type Status = { pro: boolean; authenticated: boolean; manageable: boolean } | null;
+const gate = vi.hoisted(() => ({ open: true }));
+vi.mock('$lib/billing/availability', () => ({ get SUBSCRIBE_OPEN() { return gate.open; } }));
+afterEach(() => { gate.open = true; });
+
 const h = vi.hoisted(() => ({ status: null as Status }));
 
 const billingFetch = vi.hoisted(() => vi.fn());
@@ -55,8 +59,17 @@ describe('pricing page — Pro', () => {
 		vi.useRealTimers();
 	});
 
+	it('shows the pilot email and no checkout when closed', async () => {
+		gate.open = false;
+		h.status = FREE;
+		await render('');
+		expect(has('pro-subscribe')).toBe(false);
+		expect(target.querySelector('a[href^="mailto:hello@aiva.vet"]')).toBeTruthy();
+	});
+
 	it('?pro_paid=1 on an unpaid account does not say active, and holds Subscribe back', async () => {
 		await render('?pro_paid=1');
+		expect(location.search).not.toContain('pro_paid');
 		expect(text()).not.toContain('Pro is active on this account');
 		expect(text()).not.toContain('Payment received');
 		expect(has('pro-notice-confirming')).toBe(true);
@@ -68,6 +81,7 @@ describe('pricing page — Pro', () => {
 	it('?pro_paid=1 once the entitlement has landed: payment received, Manage subscription, no Subscribe', async () => {
 		h.status = PRO;
 		await render('?pro_paid=1');
+		expect(location.search).not.toContain('pro_paid');
 		expect(text()).toContain('Payment received. Pro is active on this account.');
 		expect(has('manage-subscription')).toBe(true);
 		expect(has('pro-subscribe')).toBe(false);
@@ -75,6 +89,7 @@ describe('pricing page — Pro', () => {
 
 	it('re-checks while confirming and switches to active when the webhook lands', async () => {
 		await render('?pro_paid=1');
+		expect(location.search).not.toContain('pro_paid');
 		expect(has('pro-notice-confirming')).toBe(true);
 
 		h.status = PRO;
@@ -87,6 +102,7 @@ describe('pricing page — Pro', () => {
 
 	it('gives up honestly when the payment never confirms, and never says active', async () => {
 		await render('?pro_paid=1');
+		expect(location.search).not.toContain('pro_paid');
 		await vi.advanceTimersByTimeAsync(RECHECK_INTERVAL_MS * (RECHECK_MAX_ATTEMPTS + 1));
 		flushSync();
 		expect(has('pro-notice-unconfirmed')).toBe(true);
@@ -97,6 +113,7 @@ describe('pricing page — Pro', () => {
 	it('a signed-out visitor with ?pro_paid=1 is asked to sign in', async () => {
 		h.status = SIGNED_OUT;
 		await render('?pro_paid=1');
+		expect(location.search).not.toContain('pro_paid');
 		expect(text()).toContain('to see whether Pro is active on your account');
 		expect(text()).not.toContain('Payment received');
 	});
@@ -139,7 +156,7 @@ describe('pricing page — Pro', () => {
 		flushSync();
 		(target.querySelector('[data-testid="pro-subscribe"]') as HTMLButtonElement).click();
 		await settle();
-		expect(text()).toContain('already has a VetNotes Pro subscription');
+		expect(text()).toContain('already has an aiva.vet notes Pro subscription');
 		expect(has('manage-subscription')).toBe(true);
 		expect((target.querySelector('[data-testid="pro-subscribe"]') as HTMLButtonElement).disabled).toBe(true);
 	});

@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { fakeFirestore, fakeStripe } from '$lib/server/pro_billing.testkit';
 
+const gate = vi.hoisted(() => ({ open: true }));
+vi.mock('$lib/billing/availability', () => ({ get SUBSCRIBE_OPEN() { return gate.open; } }));
+afterEach(() => { gate.open = true; });
+
 const h = vi.hoisted(() => ({
 	env: {} as Record<string, string | undefined>,
 	db: null as any
@@ -80,6 +84,15 @@ describe('POST /api/pro/checkout — one customer, one subscription', () => {
 	afterEach(() => {
 		vi.unstubAllGlobals();
 		errSpy.mockRestore();
+	});
+
+	it('blocks direct checkout before any Stripe call while pilot-only', async () => {
+		gate.open = false;
+		const stripe = emptyStripe();
+		const result = await call({ user: VET });
+		expect(result.status).toBe(503);
+		expect(await result.json()).toMatchObject({ code: 'pilot_only' });
+		expect(stripe.calls).toHaveLength(0);
 	});
 
 	it('refuses a caller who is not signed in, without touching Stripe', async () => {

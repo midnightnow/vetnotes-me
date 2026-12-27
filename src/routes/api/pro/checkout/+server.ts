@@ -1,5 +1,5 @@
 /**
- * VetNotes Pro checkout — creates a Stripe Checkout Session for the A$49/mo plan.
+ * aiva.vet notes Pro checkout — creates a Stripe Checkout Session for the A$49/mo plan.
  *
  * Uses the Stripe REST API directly (no `stripe` npm dependency), matching
  * `api/cpd/checkout` — same reason: no new package, no new build risk.
@@ -11,7 +11,7 @@
  * provisioned a full clinic — custom claims, sign-in link, welcome email — off an
  * unresolved tier. That webhook now guards with
  * `if (appKey && appKey !== 'vet') return`, so stamping 'vetnotes' here is what
- * stops a VetNotes Pro subscriber being handed a free VetSorcery clinic.
+ * stops an aiva.vet notes Pro subscriber being handed a free VetSorcery clinic.
  * Do not remove it, and do not set it to 'vet'.
  *
  * ONE CUSTOMER, ONE SUBSCRIPTION
@@ -54,11 +54,16 @@ import {
 	recordCheckoutStart
 } from '$lib/server/pro_billing';
 
+import { SUBSCRIBE_OPEN } from '$lib/billing/availability';
+
 const STRIPE_API = 'https://api.stripe.com/v1/checkout/sessions';
 
 export const POST: RequestHandler = async ({ request, locals, url }) => {
 	if (!locals.user) throw error(401, 'Unauthorized');
 
+	if (!SUBSCRIBE_OPEN) {
+		return json({ success: false, configured: false, code: 'pilot_only' }, { status: 503 });
+	}
 	const secret = env.STRIPE_SECRET_KEY;
 	const priceId = env.VETNOTES_PRO_PRICE_ID;
 	if (!secret || !priceId) {
@@ -110,7 +115,7 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
 					success: false,
 					code: 'already_subscribed',
 					manage: true,
-					error: 'This account already has a VetNotes Pro subscription. Use Manage subscription to change or cancel it.'
+					error: 'This account already has an aiva.vet notes Pro subscription. Use Manage subscription to change or cancel it.'
 				},
 				{ status: 409 }
 			);

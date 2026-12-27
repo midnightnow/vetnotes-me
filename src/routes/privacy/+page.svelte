@@ -19,7 +19,7 @@
    *     README.md, "How your data is handled (accurately)".
    *   - Unfinished drafts in the tab's sessionStorage, cleared when the tab
    *     closes (`src/lib/utils/draftStorage.ts`).
-   *   - Google Analytics on vetnotes.me (`src/lib/analytics/`).
+   *   - Google Analytics on this site (`src/lib/analytics/`).
    *   - Support tickets stored with the sender's email
    *     (`src/routes/tickets/+page.svelte`).
    *
@@ -39,14 +39,14 @@
 </script>
 
 <svelte:head>
-  <title>Privacy | VetNotes</title>
-  <meta name="description" content="What information VetNotes handles and where it goes." />
+  <title>Privacy | aiva.vet notes</title>
+  <meta name="description" content="What information aiva.vet notes handles and where it goes." />
 </svelte:head>
 
 <LegalPage title="Privacy">
   <p>
-    VetNotes (vetnotes.me) is provided by {SELLER_NAME}, ABN {SELLER_ABN}. This page says what
-    information VetNotes handles and where it goes.
+    aiva.vet notes is provided by {SELLER_NAME}, ABN {SELLER_ABN}. This page says what
+    information aiva.vet notes handles and where it goes.
   </p>
 
   <h2>Signing in</h2>
@@ -56,9 +56,9 @@
     name and profile picture on your Google account.
   </p>
 
-  <h2>Paying for VetNotes Pro</h2>
+  <h2>Paying for aiva.vet notes Pro</h2>
   <p>
-    Payments are handled by Stripe. You enter your card details on Stripe's pages, and VetNotes
+    Payments are handled by Stripe. You enter your card details on Stripe's pages, and aiva.vet notes
     does not receive or store your card number. We keep a record that links your account to your
     Stripe customer and subscription, the email address used at checkout, whether Pro is active,
     and the version of the Terms you agreed to and when.
@@ -66,10 +66,12 @@
 
   <h2>Consults and notes</h2>
   <ul>
+    <li>Before each recording, the recorder asks you to confirm everyone involved has agreed.
+      Browser microphone permission alone does not establish their consent.</li>
     <li>
       <strong>Speech to text</strong> uses your browser's built-in speech recognition. In Chrome and
       Edge the browser sends the audio to the browser maker's speech service (Google or Microsoft).
-      VetNotes cannot remove anything from the audio before that happens.
+      aiva.vet notes cannot remove anything from the audio before that happens.
     </li>
     <li>
       <strong>Redaction</strong> runs in your browser on the transcript text. It scrubs client names,
@@ -77,11 +79,13 @@
       may not catch everything.
     </li>
     <li>
-      <strong>Cloud structuring</strong> (paid plans) sends the redacted transcript to the VetNotes
+      <strong>Cloud structuring</strong> (paid plans) sends the redacted transcript to the aiva.vet notes
       server, which sends it to Google Vertex AI (Gemini) to draft the note.
+      If you choose your own Gemini key in the editor, your browser stores that key locally
+      and sends the redacted transcript directly to Gemini.
     </li>
     <li>
-      <strong>Local structuring</strong> (the free plan, or when cloud structuring is unavailable)
+      <strong>Local structuring</strong> (when cloud structuring is unavailable)
       happens in your browser.
     </li>
     <li>
@@ -95,7 +99,7 @@
   </ul>
 
   <h2>Analytics</h2>
-  <p>vetnotes.me uses Google Analytics to count page views.</p>
+  <p>This site uses Google Analytics to count page views.</p>
 
   <h2>Support</h2>
   <p>

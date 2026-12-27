@@ -1,5 +1,5 @@
 /**
- * Browser-side calls to the VetNotes Pro billing routes.
+ * Browser-side calls to the aiva.vet notes Pro billing routes.
  *
  * Every answer that matters comes from the server, which decides from the
  * verified sign-in: these helpers send no user id, customer id or plan.
@@ -9,7 +9,7 @@ import { auth } from '$lib/firebase';
 export interface ProStatus {
 	pro: boolean;
 	authenticated: boolean;
-	/** The vet has their own VetNotes Pro subscription, so the billing portal will open. */
+	/** The vet has their own aiva.vet notes Pro subscription, so the billing portal will open. */
 	manageable: boolean;
 }
 
@@ -72,7 +72,7 @@ export async function requestBillingPortal(): Promise<PortalResult> {
 				ok: false,
 				reason: 'no_billing_account',
 				message:
-					'There is no VetNotes Pro billing account for this sign-in. If you subscribed with a different sign-in, use that one.'
+					'There is no aiva.vet notes Pro billing account for this sign-in. If you subscribed with a different sign-in, use that one.'
 			};
 		}
 		return unavailable;

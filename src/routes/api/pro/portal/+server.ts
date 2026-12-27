@@ -1,5 +1,5 @@
 /**
- * VetNotes Pro billing portal — where a subscriber cancels, changes card or
+ * aiva.vet notes Pro billing portal — where a subscriber cancels, changes card or
  * downloads invoices without a support ticket.
  *
  * Creates a Stripe Billing Portal session for the CALLER's own Stripe customer
@@ -42,7 +42,7 @@ export const POST: RequestHandler = async ({ locals, url }) => {
 			{
 				success: false,
 				code: 'no_billing_account',
-				error: 'There is no VetNotes Pro billing account for this sign-in.'
+				error: 'There is no aiva.vet notes Pro billing account for this sign-in.'
 			},
 			{ status: 404 }
 		);

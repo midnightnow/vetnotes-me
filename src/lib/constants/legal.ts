@@ -11,7 +11,7 @@
  * lawyer (see the note at the top of each legal page). The version name says
  * so. Give the reviewed text a new version before it goes live.
  */
-export const TERMS_VERSION = 'draft-2026-11-27';
+export const TERMS_VERSION = 'draft-2026-12-27';
 
 /** The seller, as it must appear on the legal pages and the footer. */
 export const SELLER_NAME = 'AIVA Pty Ltd';

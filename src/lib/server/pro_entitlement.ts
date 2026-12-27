@@ -90,9 +90,10 @@ export function isLiveProGrant(data: Record<string, any> | undefined, now = Date
 	   `customer.subscription.deleted`. `expires_at` is a belt-and-braces stop
 	   for the case where that event is never delivered. */
 	const expiresAt = data.expires_at;
-	if (expiresAt) {
+	if (data.source === 'pilot' && expiresAt == null) return false;
+	if (expiresAt != null) {
 		const ms = typeof expiresAt === 'string' ? Date.parse(expiresAt) : expiresAt?.toMillis?.();
-		if (Number.isFinite(ms) && ms < now) return false;
+		if (!Number.isFinite(ms) || ms <= now) return false;
 	}
 	return true;
 }

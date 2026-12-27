@@ -33,20 +33,20 @@
 </script>
 
 <svelte:head>
-  <title>Refund Policy | VetNotes</title>
-  <meta name="description" content="How cancelling and refunds work for VetNotes Pro." />
+  <title>Refund Policy | aiva.vet notes</title>
+  <meta name="description" content="How cancelling and refunds work for aiva.vet notes Pro." />
 </svelte:head>
 
 <LegalPage title="Refund Policy">
   <p class="text-sm text-slate-500">Version: {TERMS_VERSION}</p>
 
   <p>
-    This page is about VetNotes Pro, sold on vetnotes.me by {SELLER_NAME}, ABN {SELLER_ABN}.
+    This page is about aiva.vet notes Pro, sold on this site by {SELLER_NAME}, ABN {SELLER_ABN}.
   </p>
 
   <h2>How you are billed</h2>
   <p>
-    VetNotes Pro costs A$49 per month. Stripe takes payment monthly in advance, and the
+    aiva.vet notes Pro costs A$49 per month. Stripe takes payment monthly in advance, and the
     subscription renews each month until you cancel it.
   </p>
 

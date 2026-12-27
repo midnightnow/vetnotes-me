@@ -76,6 +76,12 @@
     const query = new URLSearchParams(window.location.search);
     paidFlag = query.get('pro_paid') === '1';
     cancelledFlag = query.get('pro_cancelled') === '1';
+    if (paidFlag || cancelledFlag) {
+      const clean = new URL(window.location.href);
+      clean.searchParams.delete('pro_paid');
+      clean.searchParams.delete('pro_cancelled');
+      window.history.replaceState(window.history.state, '', clean);
+    }
     refreshProStatus();
     return () => clearTimeout(recheckTimer);
   });
@@ -114,7 +120,7 @@
       }
       if (res.status === 409 && data?.code === 'already_subscribed') {
         alreadySubscribed = true;
-        proError = 'This account already has a VetNotes Pro subscription. You have not been charged again.';
+        proError = 'This account already has an aiva.vet notes Pro subscription. You have not been charged again.';
         refreshProStatus();
         return;
       }
@@ -147,7 +153,7 @@
   // Subscribe stays hidden until the owner has approved terms, privacy and a refund policy and
   // switched on the Stripe Customer Portal for cancelling (owner, 2026-12-18). Until then the only
   // way in is the free 30-day pilot, set up by hand. Flip this to true to show Subscribe again.
-  const SUBSCRIBE_OPEN = false;
+  import { SUBSCRIBE_OPEN } from '$lib/billing/availability';
 
   const tiers = [
     {
@@ -258,7 +264,7 @@
         <p class="font-semibold">We have not been able to confirm a payment for this account.</p>
         <p class="text-sm mt-1">
           Pro is not active on this account. If your card was charged, please do not pay again:
-          <a href="/tickets" class="underline">open a support ticket</a> so we can check it.
+          <a href="mailto:support@vetsorcery.com" class="underline">email support</a> so we can check it.
         </p>
         <button
           type="button"

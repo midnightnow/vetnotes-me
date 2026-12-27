@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { consultMic } from "$lib/consultMic";
+  const mic = consultMic();
     import { onMount, onDestroy, afterUpdate } from "svelte";
     import {
         structureToSOAP,
@@ -180,6 +182,7 @@
     });
 
     onDestroy(() => {
+    mic.destroy();
         isRecording = false;
         if (timerInterval) {
             clearInterval(timerInterval as any);
@@ -202,7 +205,6 @@
             try {
                 if (mediaRecorder.state !== "inactive") mediaRecorder.stop();
             } catch { /* ignore */ }
-            mediaRecorder.stream?.getTracks().forEach((track) => track.stop());
             mediaRecorder = null;
         }
     });
@@ -249,11 +251,21 @@
         };
 
         rec.onerror = (e: any) => {
-            // 'no-speech' and 'audio-capture' are recoverable — ignore them
-            if (e.error === 'not-allowed') {
-                status = "Microphone blocked — allow mic access in your browser";
-                isRecording = false;
+            if (e.error === 'no-speech' || rec !== recognition) return;
+            rec.onend = null;
+            rec.onresult = null;
+            recognition = null;
+            isRecording = false;
+            if (timerInterval) clearInterval(timerInterval as any);
+            if (mediaRecorder) {
+                // Never submit a partial consultation on a recognition failure.
+                mediaRecorder.onstop = null;
+                if (mediaRecorder.state === 'recording') mediaRecorder.stop();
             }
+            mic.stop();
+            status = e.error === 'network'
+                ? 'Transcription interrupted. Review partial text in the manual editor or reconnect and retry.'
+                : 'Recording stopped. Check microphone and speech permissions or use the manual editor.';
         };
 
         // Auto-restart: Chrome stops the recognizer after silence.
@@ -270,12 +282,17 @@
     async function toggleRecording() {
         if (!isRecording) {
             try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                if (!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)) {
+                    status = 'Speech recognition unavailable. Use the manual editor.';
+                    return;
+                }
+                if ((rawTranscript.trim() || transcript.trim()) && !window.confirm('Start a new consultation and replace the current dictation?')) return;
+                const stream = await mic.start(true);
+                if (!stream) return;
 
                 // Fresh recognizer — no result carry-over from previous sessions
                 recognition = buildRecognizer();
-                rawTranscript = "";
-                interimTranscript = "";
+
 
                 if (recognition) recognition.start();
 
@@ -286,23 +303,28 @@
                     if (event.data.size > 0) audioChunks.push(event.data);
                 };
                 mediaRecorder.onstop = async () => {
+                    mic.stop();
                     // Stop recognizer before processing so onend doesn't restart it
                     isRecording = false;
                     if (recognition) { recognition.onend = null; recognition.stop(); recognition = null; }
                     await processRecording();
                 };
                 mediaRecorder.start(1000);
+                clearWorkspace();
+                interimTranscript = "";
                 isRecording = true;
                 status = "Listening...";
                 timerInterval = setInterval(() => { elapsedTime++; }, 1000);
             } catch (err) {
+                mic.stop();
+                if (recognition) { recognition.onend = null; recognition.abort(); recognition = null; }
                 console.error("Mic error:", err);
-                status = "Microphone blocked — allow mic access in your browser";
+                status = "Microphone unavailable. Check site permissions or use the manual editor.";
             }
         } else {
             if (mediaRecorder) {
                 mediaRecorder.stop();
-                mediaRecorder.stream.getTracks().forEach((track) => track.stop());
+                mic.stop();
             }
             if (timerInterval) {
                 clearInterval(timerInterval as any);
@@ -714,6 +736,7 @@
                     <!-- Mic row -->
                     <div class="flex items-center gap-4 px-5 py-4">
                         <button
+                            disabled={isProcessing}
                             on:click={toggleRecording}
                             aria-label={isRecording ? "Stop recording" : "Start recording"}
                             class="w-12 h-12 shrink-0 rounded-full flex items-center justify-center transition-all
