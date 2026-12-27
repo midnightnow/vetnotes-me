@@ -347,3 +347,16 @@ it('allows a matched Notes renewal and quarantines a foreign app tag', async () 
 	expect(db.docs.get('stripe_webhook_events/evt_foreign')?.outcome).toBe('identity_conflict');
 	expect(db.docs.get('vetnotes_pro_entitlements/u1')?.active).toBe(true);
 });
+
+describe('same-second subscription ordering',()=>{
+  it.each([true,false])('revocation wins with deletion first = %s',async(first)=>{
+    const db=fakeDb();
+    const del=ev('customer.subscription.deleted',sub(),200,'evt_delete');
+    const grant=ev('customer.subscription.updated',sub({status:'active'}),200,'evt_active');
+    for(const event of first?[del,grant]:[grant,del])await handleEntitlementEvent(event,opts(db));
+    expect(db.docs.get('vetnotes_pro_entitlements/u1')).toMatchObject({active:false,last_event_id:'evt_delete'});
+    expect(await handleEntitlementEvent(grant,opts(db))).toBe('grant duplicate');
+    expect(await handleEntitlementEvent(ev('checkout.session.completed',session(),200,'evt_late'),opts(db))).toBe('grant stale');
+    expect(await handleEntitlementEvent(ev('checkout.session.completed',session(),201,'evt_new'),opts(db))).toBe('grant applied');
+  });
+});

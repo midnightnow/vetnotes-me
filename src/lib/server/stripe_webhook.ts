@@ -229,7 +229,11 @@ export function firestoreStore(db: FirebaseFirestore.Firestore): EntitlementStor
 					}
 				}
 				const last = current.data()?.last_event_created;
-				const stale = typeof last === 'number' && last > event.created;
+				// Stripe timestamps have second precision. A revoke wins a tie in
+				// either delivery order. A later purchase can still restore access.
+				const stale = typeof last === 'number' && (last > event.created ||
+					(collection === 'vetnotes_pro_entitlements' && last === event.created &&
+						current.data()?.active === false && fields.active === true));
 				tx.create(ledger, {
 					type: event.type,
 					created: event.created,

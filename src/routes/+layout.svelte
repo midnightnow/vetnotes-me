@@ -7,7 +7,6 @@
     import { afterNavigate } from "$app/navigation";
     import { initGoogleAnalytics, trackGaPageView } from "$lib/analytics/googleAnalytics";
     import { theme } from "$lib/stores/theme";
-    import { initAuth } from "$lib/stores/auth";
     import { initAuthListener } from "$lib/auth";
     import { onMount } from "svelte";
 
@@ -20,8 +19,6 @@
     onMount(() => {
         lastPath = window.location.pathname;
         initGoogleAnalytics();
-
-        initAuth();
 
         // Start listening to Firebase auth changes for cookie sync
         const unsubscribe = initAuthListener();
