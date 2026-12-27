@@ -198,7 +198,7 @@ export interface EntitlementStore {
 		userId: string,
 		event: StripeEvent,
 		fields: Record<string, unknown>
-	): Promise<'applied' | 'duplicate' | 'stale'>;
+	): Promise<'applied' | 'duplicate' | 'stale' | 'identity_conflict'>;
 }
 
 /** Firestore implementation (Admin SDK, one transaction per event). */
@@ -210,6 +210,24 @@ export function firestoreStore(db: FirebaseFirestore.Firestore): EntitlementStor
 			return db.runTransaction(async (tx) => {
 				const [seen, current] = await Promise.all([tx.get(ledger), tx.get(ent)]);
 				if (seen.exists) return 'duplicate' as const;
+				// Check against server-owned identity in the same transaction as the write.
+				// Legacy subscriptions can predate the dedicated billing document.
+				const obj = event.data?.object;
+				if (collection === 'vetnotes_pro_entitlements' && obj &&
+					(event.type.startsWith('checkout.session.') || event.type.startsWith('customer.subscription.'))) {
+					const billing = await tx.get(db.collection('vetnotes_pro_billing').doc(userId));
+					const expected = billing.data()?.stripe_customer_id || current.data()?.stripe_customer_id;
+					const customer = str(obj.customer) || str(obj.customer?.id);
+					if ((expected && customer !== expected) ||
+						(obj.metadata?.user_id && obj.metadata.user_id !== userId) ||
+						(obj.metadata?.app_key && obj.metadata.app_key !== 'vetnotes')) {
+						tx.create(ledger, {
+							type: event.type, created: event.created, collection, user_id: userId,
+							outcome: 'identity_conflict', processed_at: new Date().toISOString()
+						});
+						return 'identity_conflict' as const;
+					}
+				}
 				const last = current.data()?.last_event_created;
 				const stale = typeof last === 'number' && last > event.created;
 				tx.create(ledger, {

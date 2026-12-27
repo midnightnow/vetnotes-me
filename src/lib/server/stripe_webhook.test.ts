@@ -313,3 +313,37 @@ describe('checkout grant records when the paid period ends', () => {
 	});
 });
 
+
+describe('Notes billing identity', () => {
+	it.each(['checkout.session.completed', 'customer.subscription.updated', 'customer.subscription.deleted'])(
+		'refuses %s for a different Stripe customer without disturbing the current grant',
+		async (type) => {
+			const db = fakeDb();
+			db.docs.set('vetnotes_pro_billing/u1', { stripe_customer_id: 'cus_right' });
+			const key = 'vetnotes_pro_entitlements/u1';
+			db.docs.set(key, { active: true, stripe_customer_id: 'cus_right' });
+			const event = ev(type, type.startsWith('checkout') ? session() : sub(), 100, 'evt_wrong');
+			expect(await handleEntitlementEvent(event, opts(db))).toContain('identity_conflict');
+			expect(db.docs.get(key)).toEqual({ active: true, stripe_customer_id: 'cus_right' });
+		}
+	);
+	it('refuses a checkout whose client reference and metadata disagree', async () => {
+		const db = fakeDb();
+		const event = ev('checkout.session.completed', session({ client_reference_id: 'u2' }), 100, 'evt_mixed');
+		expect(await handleEntitlementEvent(event, opts(db))).toContain('identity_conflict');
+		expect(db.docs.has('vetnotes_pro_entitlements/u2')).toBe(false);
+	});
+});
+
+it('allows a matched Notes renewal and quarantines a foreign app tag', async () => {
+	const db = fakeDb();
+	db.docs.set('vetnotes_pro_billing/u1', { stripe_customer_id: 'cus_1' });
+	const renewal = ev('customer.subscription.updated', sub(), 100, 'evt_renew_valid');
+	expect(await handleEntitlementEvent(renewal, opts(db))).toBe('grant applied');
+	const foreign = ev('customer.subscription.deleted', sub({
+		metadata: { product: 'vetnotes_pro', user_id: 'u1', app_key: 'another_product' }
+	}), 101, 'evt_foreign');
+	expect(await handleEntitlementEvent(foreign, opts(db))).toBe('revoke identity_conflict');
+	expect(db.docs.get('stripe_webhook_events/evt_foreign')?.outcome).toBe('identity_conflict');
+	expect(db.docs.get('vetnotes_pro_entitlements/u1')?.active).toBe(true);
+});
