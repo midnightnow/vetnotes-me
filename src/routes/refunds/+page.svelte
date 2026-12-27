@@ -1,74 +1,74 @@
+<script lang="ts">
+  /* ═══════════════════════════════════════════════════════════════════════
+   * DRAFT — NOT REVIEWED. DO NOT DEPLOY UNTIL THE OWNER AND A LAWYER HAVE
+   * READ AND APPROVED THIS TEXT.
+   *
+   * Drafted on 2026-11-27 from facts in this repository and facts the owner
+   * supplied. No lawyer has written or read it. Buyers agree to this page
+   * together with /terms, so a change of wording here also needs a new
+   * TERMS_VERSION in `$lib/constants/legal.ts`.
+   *
+   * Facts used, and where each comes from:
+   *   - Seller: AIVA Pty Ltd, ABN 85 693 383 292 (owner).
+   *   - A$49 per month, billed monthly in advance by Stripe, renews until
+   *     cancelled (owner).
+   *   - Cancel any time from Manage subscription; access runs to the end of
+   *     the paid period (owner; needs the Stripe Customer Portal set to
+   *     cancel at the end of the billing period — DEPLOYMENT.md).
+   *   - A payment refunded in full ends Pro on that account
+   *     (`src/lib/server/stripe_webhook.ts`: `charge.refunded` with
+   *     `refunded: true` revokes; a partial refund does not).
+   *   - Australian Consumer Law rights are not excluded (owner).
+   *
+   * Undecided — the page is worded so it stays true without these:
+   *   TODO(owner): the refund policy itself — whether there is a refund
+   *     window, a guarantee, or pro-rata refunds on cancelling. NONE is
+   *     stated or implied here; the page only says how to ask.
+   *   TODO(owner): whether the A$49 price includes GST. The page does not say.
+   *   TODO(owner): how quickly refund requests are answered. No time is promised.
+   *   TODO(owner): confirm support@vetsorcery.com is a monitored mailbox.
+   * ═══════════════════════════════════════════════════════════════════════ */
+  import LegalPage from '$lib/components/LegalPage.svelte';
+  import { SELLER_ABN, SELLER_NAME, SUPPORT_EMAIL, TERMS_VERSION } from '$lib/constants/legal';
+</script>
+
 <svelte:head>
-	<title>Refund Policy | aiva.vet notes</title>
-	<meta
-		name="description"
-		content="Cancellation and refund policy for aiva.vet notes Pro (A$49 a month per vet, GST-inclusive) by AIVA Pty Ltd."
-	/>
+  <title>Refund Policy | aiva.vet notes</title>
+  <meta name="description" content="How cancelling and refunds work for aiva.vet notes Pro." />
 </svelte:head>
 
-<div class="min-h-screen bg-slate-50 py-16 px-4">
-	<article class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-8 md:p-12 space-y-8 text-slate-700">
-		<header class="border-b border-slate-200 pb-6 space-y-2">
-			<p class="text-xs font-semibold uppercase tracking-wider text-blue-600">aiva.vet notes</p>
-			<h1 class="text-3xl font-extrabold text-slate-900">Refund Policy</h1>
-			<p class="text-sm text-slate-500">
-				Last updated: 27 December 2026 &middot; AIVA Pty Ltd (ABN 85 693 383 292), Queensland, Australia
-			</p>
-		</header>
+<LegalPage title="Refund Policy">
+  <p class="text-sm text-slate-500">Version: {TERMS_VERSION}</p>
 
-		<section class="space-y-3">
-			<h2 class="text-lg font-bold text-slate-900">1. Free 30-day pilot</h2>
-			<p class="text-sm leading-relaxed">
-				The 30-day pilot requires no payment card. It ends automatically after 30 days and you are never
-				charged unless you choose to subscribe afterwards.
-			</p>
-		</section>
+  <p>
+    This page is about aiva.vet notes Pro, sold on this site by {SELLER_NAME}, ABN {SELLER_ABN}.
+  </p>
 
-		<section class="space-y-3">
-			<h2 class="text-lg font-bold text-slate-900">2. Cancelling a monthly subscription</h2>
-			<p class="text-sm leading-relaxed">
-				aiva.vet notes Pro is A$49 a month per vet (GST-inclusive), billed monthly via Stripe. You can cancel
-				at any time before your next billing date through the Stripe billing portal on the
-				<a href="/pricing" class="text-blue-600 hover:underline">Pricing</a> page, or by emailing
-				<a href="mailto:hello@aiva.vet" class="text-blue-600 hover:underline">hello@aiva.vet</a>. Once
-				cancelled, you will not be billed again and your Pro access continues until the end of the billing
-				period you have already paid for.
-			</p>
-		</section>
+  <h2>How you are billed</h2>
+  <p>
+    aiva.vet notes Pro costs A$49 per month. Stripe takes payment monthly in advance, and the
+    subscription renews each month until you cancel it.
+  </p>
 
-		<section class="space-y-3">
-			<h2 class="text-lg font-bold text-slate-900">3. 14-day first-charge refund</h2>
-			<p class="text-sm leading-relaxed">
-				If you subscribe to aiva.vet notes Pro and decide within 14 days of your first paid charge that it is
-				not right for your consults, email
-				<a href="mailto:hello@aiva.vet" class="text-blue-600 hover:underline">hello@aiva.vet</a> from the
-				email address on your account and we will issue a full refund to your original payment method.
-			</p>
-		</section>
+  <h2>Cancelling</h2>
+  <p>
+    You can cancel at any time with <strong>Manage subscription</strong> on the
+    <a href="/pricing">Pricing</a> page. When you cancel, Pro stays active until the end of the
+    period you have already paid for, and you are not charged again.
+  </p>
 
-		<section class="space-y-3">
-			<h2 class="text-lg font-bold text-slate-900">4. Duplicate or billing errors</h2>
-			<p class="text-sm leading-relaxed">
-				If you are accidentally charged twice or billed after a timely cancellation request, email
-				<a href="mailto:hello@aiva.vet" class="text-blue-600 hover:underline">hello@aiva.vet</a> and we will
-				refund the erroneous charge in full. Approved refunds are submitted through Stripe promptly and
-				typically appear on your statement within 5 to 10 business days depending on your bank.
-			</p>
-		</section>
+  <h2>Asking for a refund</h2>
+  <p>
+    If you think you have been charged by mistake, or you want to ask for a refund, email
+    <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a> or
+    <a href="/tickets">open a support ticket</a>. Tell us the email address you sign in with so we
+    can find the payment.
+  </p>
+  <p>If a payment is refunded in full, Pro on that account ends.</p>
 
-		<section class="space-y-3">
-			<h2 class="text-lg font-bold text-slate-900">5. Australian Consumer Law</h2>
-			<p class="text-sm leading-relaxed">
-				Nothing in this Refund Policy limits your statutory rights under the Australian Consumer Law
-				(Schedule 2 to the <em>Competition and Consumer Act 2010</em> (Cth)).
-			</p>
-		</section>
-
-		<footer class="border-t border-slate-200 pt-6 flex flex-wrap gap-4 text-sm text-slate-500">
-			<a href="/pricing" class="text-blue-600 hover:underline">Pricing</a>
-			<a href="/terms" class="text-blue-600 hover:underline">Terms of Service</a>
-			<a href="/privacy" class="text-blue-600 hover:underline">Privacy Policy</a>
-			<a href="/" class="text-blue-600 hover:underline">Back to editor</a>
-		</footer>
-	</article>
-</div>
+  <h2>Your consumer rights</h2>
+  <p>
+    Nothing in this policy excludes, restricts or modifies any right or remedy you have under the
+    Australian Consumer Law.
+  </p>
+</LegalPage>

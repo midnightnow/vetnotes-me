@@ -3,46 +3,34 @@ import { readFileSync } from 'node:fs';
 
 const read = (path: string) => readFileSync(path, 'utf8');
 
-describe('legal pages (/terms, /privacy, /refunds)', () => {
-	const pages = [
-		{ route: 'terms', heading: 'Terms of Service' },
-		{ route: 'privacy', heading: 'Privacy Policy' },
-		{ route: 'refunds', heading: 'Refund Policy' }
-	];
+/**
+ * Reconciled #22 SSR & navigation checks paired with `legal.pages.test.ts`
+ * (which guards against promising undecided GST, refund-window, or governing-law terms).
+ */
+describe('legal pages SSR, metadata, and pricing links (#22 reconciled)', () => {
+	const routes = ['terms', 'privacy', 'refunds'] as const;
 
-	it('each legal page identifies AIVA Pty Ltd (ABN 85 693 383 292) and hello@aiva.vet', () => {
-		for (const { route, heading } of pages) {
-			const src = read(`src/routes/${route}/+page.svelte`);
-			expect(src, route).toContain(`<h1 class="text-3xl font-extrabold text-slate-900">${heading}</h1>`);
-			expect(src, route).toContain('AIVA Pty Ltd');
-			expect(src, route).toContain('ABN 85 693 383 292');
-			expect(src, route).toContain('hello@aiva.vet');
-			expect(src, route).toContain('href="/pricing"');
+	it('each legal route enables SSR and registers in pageMeta', () => {
+		const meta = read('src/lib/seo/pageMeta.ts');
+		for (const route of routes) {
+			expect(read(`src/routes/${route}/+page.ts`), route).toContain('export const ssr = true');
+			expect(meta, route).toContain(`'/${route}'`);
 		}
 	});
 
-	it('privacy policy stays honest about pattern masking and names', () => {
+	it('privacy policy stays honest about redaction limitations and names', () => {
 		const privacy = read('src/routes/privacy/+page.svelte');
+		expect(privacy).toContain('may not catch everything');
 		expect(privacy).toContain('Names are not masked');
-		expect(privacy).toContain('Privacy Act 1988');
+		expect(privacy).toContain('Browser microphone permission alone does not establish their consent');
 	});
 
-	it('terms and refunds reference Australian Consumer Law and A$49 pricing', () => {
-		const terms = read('src/routes/terms/+page.svelte');
-		const refunds = read('src/routes/refunds/+page.svelte');
-		expect(terms).toContain('Australian Consumer Law');
-		expect(terms).toContain('A$49 a month');
-		expect(refunds).toContain('Australian Consumer Law');
-		expect(refunds).toContain('A$49 a month');
-		expect(refunds).toContain('14 days');
-	});
-
-	it('pricing page links all three legal pages and wires the billing portal', () => {
+	it('pricing page links all three legal pages and keeps authenticated portal handling', () => {
 		const pricing = read('src/routes/pricing/+page.svelte');
 		expect(pricing).toContain('href="/terms"');
 		expect(pricing).toContain('href="/privacy"');
 		expect(pricing).toContain('href="/refunds"');
-		expect(pricing).toContain("fetch('/api/pro/portal'");
-		expect(pricing).toContain("fetch('/api/pro/status'");
+		expect(pricing).toContain('ManageSubscriptionButton');
+		expect(pricing).toContain('SUBSCRIBE_OPEN');
 	});
 });

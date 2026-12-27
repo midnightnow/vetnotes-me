@@ -1,106 +1,97 @@
+<script lang="ts">
+  /* ═══════════════════════════════════════════════════════════════════════
+   * DRAFT — NOT REVIEWED. DO NOT DEPLOY UNTIL THE OWNER AND A LAWYER HAVE
+   * READ AND APPROVED THIS TEXT.
+   *
+   * These terms were drafted on 2026-11-27 from facts in this repository and
+   * facts the owner supplied. No lawyer has written or read them. When the
+   * reviewed wording replaces this, change TERMS_VERSION in
+   * `$lib/constants/legal.ts` (buyers' agreement is recorded against it) and
+   * remove this note.
+   *
+   * Facts used, and where each comes from:
+   *   - Seller: AIVA Pty Ltd, ABN 85 693 383 292 (owner).
+   *   - aiva.vet notes Pro is A$49 per month, billed monthly in advance by Stripe,
+   *     and renews until cancelled (owner; price also on /pricing).
+   *   - Cancel any time from Manage subscription; access runs to the end of
+   *     the paid period (owner). This is only true if the Stripe Customer
+   *     Portal is set to cancel at the end of the billing period — see
+   *     DEPLOYMENT.md.
+   *   - Australian Consumer Law rights are not excluded (owner).
+   *   - aiva.vet notes drafts notes for the vet to review (README.md).
+   *
+   * Undecided — the page is worded so it stays true without these:
+   *   TODO(owner): whether the A$49 price includes GST. The page does not say.
+   *   TODO(lawyer): liability, warranties and clinical-responsibility wording.
+   *   TODO(lawyer): governing law and jurisdiction.
+   *   TODO(owner): how and with what notice the price or these terms may change.
+   *   TODO(owner): when we may suspend or end a subscription.
+   *   TODO(owner): terms for retired legacy plans (sold by Stripe Payment Link, with
+   *     no agreement step) and for the free tier. This page covers Pro only.
+   *   TODO(owner): confirm support@vetsorcery.com is a monitored mailbox.
+   * ═══════════════════════════════════════════════════════════════════════ */
+  import LegalPage from '$lib/components/LegalPage.svelte';
+  import { SELLER_ABN, SELLER_NAME, SUPPORT_EMAIL, TERMS_VERSION } from '$lib/constants/legal';
+</script>
+
 <svelte:head>
-	<title>Terms of Service | aiva.vet notes</title>
-	<meta
-		name="description"
-		content="Terms of Service for aiva.vet notes, operated by AIVA Pty Ltd (ABN 85 693 383 292) in Queensland, Australia."
-	/>
+  <title>Terms | aiva.vet notes</title>
+  <meta name="description" content="Terms for an aiva.vet notes Pro subscription." />
 </svelte:head>
 
-<div class="min-h-screen bg-slate-50 py-16 px-4">
-	<article class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-8 md:p-12 space-y-8 text-slate-700">
-		<header class="border-b border-slate-200 pb-6 space-y-2">
-			<p class="text-xs font-semibold uppercase tracking-wider text-blue-600">aiva.vet notes</p>
-			<h1 class="text-3xl font-extrabold text-slate-900">Terms of Service</h1>
-			<p class="text-sm text-slate-500">
-				Last updated: 27 December 2026 &middot; Operated by AIVA Pty Ltd (ABN 85 693 383 292), Queensland, Australia
-			</p>
-		</header>
+<LegalPage title="aiva.vet notes Pro Terms">
+  <p class="text-sm text-slate-500">Version: {TERMS_VERSION}</p>
 
-		<section class="space-y-3">
-			<h2 class="text-lg font-bold text-slate-900">1. What aiva.vet notes does</h2>
-			<p class="text-sm leading-relaxed">
-				aiva.vet notes is a clinical documentation tool for veterinarians. It turns spoken or typed
-				consultation notes into a draft SOAP note that you review, edit, and copy into your own practice
-				management system (or send to VetSorcery if your clinic uses VetSorcery).
-			</p>
-		</section>
+  <h2>Who you are dealing with</h2>
+  <p>
+    aiva.vet notes is provided by {SELLER_NAME}, ABN {SELLER_ABN}. In these terms, "we" and
+    "us" mean {SELLER_NAME}.
+  </p>
 
-		<section class="space-y-3">
-			<h2 class="text-lg font-bold text-slate-900">2. Clinical responsibility</h2>
-			<p class="text-sm leading-relaxed">
-				Every note produced by aiva.vet notes is a <strong>draft</strong>. aiva.vet notes is not a medical
-				device, does not diagnose, prescribe, or provide veterinary advice, and can make mistakes or omit
-				details. You remain solely responsible for verifying every clinical fact, dose, diagnosis, and
-				instruction before saving or signing a record in your practice management system.
-			</p>
-		</section>
+  <h2>What these terms cover</h2>
+  <p>
+    These terms apply to an aiva.vet notes Pro subscription bought on this site. You agree to them when
+    you tick the box on the <a href="/pricing">Pricing</a> page and start checkout. We record the
+    version you agreed to and the time you agreed.
+  </p>
 
-		<section class="space-y-3">
-			<h2 class="text-lg font-bold text-slate-900">3. Accounts, pilots, and pricing</h2>
-			<ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed">
-				<li>
-					<strong>Free 30-day pilot:</strong> Set up by hand with no card required. The pilot ends on its own
-					after 30 days and nothing is charged unless you choose to subscribe.
-				</li>
-				<li>
-					<strong>aiva.vet notes Pro:</strong> A$49 a month per veterinarian (GST-inclusive), billed monthly
-					through Stripe. Each subscription covers one veterinarian's sign-in account and may not be shared
-					across multiple practitioners.
-				</li>
-				<li>
-					<strong>Unpaid editor:</strong> Without an active pilot or Pro subscription, the editor uses
-					keyword rules rather than cloud AI structuring unless you supply your own Gemini API key in
-					Settings (in which case your usage is governed by your own Google terms).
-				</li>
-			</ul>
-		</section>
+  <h2>What you get</h2>
+  <p>
+    aiva.vet notes Pro gives the account that bought it the Pro features listed on the
+    <a href="/pricing">Pricing</a> page. aiva.vet notes drafts clinical notes for you to review before you
+    use them. Before recording, explain how audio and transcripts will be processed and obtain
+    permission from everyone involved. If anyone declines, use the manual editor.
+  </p>
 
-		<section class="space-y-3">
-			<h2 class="text-lg font-bold text-slate-900">4. Cancellation and refunds</h2>
-			<p class="text-sm leading-relaxed">
-				You may cancel a direct monthly subscription at any time from the billing portal on the
-				<a href="/pricing" class="text-blue-600 hover:underline">Pricing</a> page, or by emailing
-				<a href="mailto:hello@aiva.vet" class="text-blue-600 hover:underline">hello@aiva.vet</a>. Cancellation
-				stops future renewals and your Pro access continues until the end of the current paid billing period.
-				Refund rules are set out in our <a href="/refunds" class="text-blue-600 hover:underline">Refund Policy</a>.
-			</p>
-		</section>
+  <h2>Price and billing</h2>
+  <ul>
+    <li>aiva.vet notes Pro costs A$49 per month.</li>
+    <li>Payment is taken by Stripe, monthly in advance, from the card you give at checkout.</li>
+    <li>The subscription renews each month until you cancel it.</li>
+  </ul>
 
-		<section class="space-y-3">
-			<h2 class="text-lg font-bold text-slate-900">5. Acceptable use and availability</h2>
-			<p class="text-sm leading-relaxed">
-				You must keep your login credentials secure, comply with applicable veterinary board and privacy
-				obligations in your jurisdiction, and not attempt to reverse-engineer, abuse, or bypass access
-				controls. We aim to keep the service available and reliable, but we do not guarantee uninterrupted
-				uptime and recommend keeping your practice management system as your system of record.
-			</p>
-		</section>
+  <h2>Cancelling</h2>
+  <p>
+    You can cancel at any time with <strong>Manage subscription</strong> on the
+    <a href="/pricing">Pricing</a> page. You do not need to contact us. When you cancel, Pro stays
+    active until the end of the period you have already paid for, and you are not charged again.
+  </p>
 
-		<section class="space-y-3">
-			<h2 class="text-lg font-bold text-slate-900">6. Australian Consumer Law and liability</h2>
-			<p class="text-sm leading-relaxed">
-				Nothing in these terms excludes, restricts, or modifies any consumer guarantee, right, or remedy
-				conferred by the Australian Consumer Law (Schedule 2 to the <em>Competition and Consumer Act 2010</em>
-				(Cth)) or any other law that cannot be excluded. To the maximum extent permitted by law, our
-				liability for breach of a non-excludable guarantee is limited to resupplying the service or refunding
-				the fees paid for the affected billing period, and we are not liable for indirect or consequential
-				loss arising from unchecked clinical drafts.
-			</p>
-		</section>
+  <h2>Refunds</h2>
+  <p>See the <a href="/refunds">Refund Policy</a>.</p>
 
-		<section class="space-y-3">
-			<h2 class="text-lg font-bold text-slate-900">7. Governing law and contact</h2>
-			<p class="text-sm leading-relaxed">
-				These terms are governed by the laws of Queensland, Australia. Questions or notices may be sent to
-				<a href="mailto:hello@aiva.vet" class="text-blue-600 hover:underline">hello@aiva.vet</a>.
-			</p>
-		</section>
+  <h2>Your consumer rights</h2>
+  <p>
+    Nothing in these terms excludes, restricts or modifies any right or remedy you have under the
+    Australian Consumer Law.
+  </p>
 
-		<footer class="border-t border-slate-200 pt-6 flex flex-wrap gap-4 text-sm text-slate-500">
-			<a href="/pricing" class="text-blue-600 hover:underline">Pricing</a>
-			<a href="/privacy" class="text-blue-600 hover:underline">Privacy Policy</a>
-			<a href="/refunds" class="text-blue-600 hover:underline">Refund Policy</a>
-			<a href="/" class="text-blue-600 hover:underline">Back to editor</a>
-		</footer>
-	</article>
-</div>
+  <h2>Privacy</h2>
+  <p>See the <a href="/privacy">Privacy</a> page for how your information is handled.</p>
+
+  <h2>Contact</h2>
+  <p>
+    Email <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a> or
+    <a href="/tickets">open a support ticket</a>.
+  </p>
+</LegalPage>

@@ -1,22 +1,21 @@
 /**
- * aiva.vet notes Pro — Stripe Customer Portal launcher.
+ * aiva.vet notes Pro billing portal — where a subscriber cancels, changes card or
+ * downloads invoices without a support ticket.
  *
- * Lets a vet who subscribed directly on aiva.vet notes cancel their
- * subscription, update their card, or download GST tax invoices/receipts
- * without emailing support.
+ * Combines:
+ * - `319b745`: server-verified `locals.user.uid` → `readProBillingState`,
+ *   ignoring any caller-supplied customer/user id, `404 no_billing_account`,
+ *   and `503 configured: false`.
+ * - `#22`: open-redirect-safe `sanitizeReturnPath` and optional
+ *   `STRIPE_PRO_PORTAL_CONFIGURATION_ID` scoping on the shared Stripe account.
  *
- * Required env:
- *   STRIPE_SECRET_KEY                  — secret key for the shared Stripe account
- * Optional env:
- *   STRIPE_PRO_PORTAL_CONFIGURATION_ID — Stripe Billing Portal configuration ID
- *                                        scoped to aiva.vet notes (recommended on
- *                                        the shared account so other products'
- *                                        portal settings are never shown).
+ * Required env: STRIPE_SECRET_KEY. Unset = 503 { configured: false }.
  */
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { env } from '$env/dynamic/private';
-import { getProBillingCustomerId } from '$lib/server/pro_entitlement';
+import { adminDb } from '$lib/server/firebase-admin';
+import { readProBillingState } from '$lib/server/pro_billing';
 import { createStripePortalSession, sanitizeReturnPath } from '$lib/server/pro_portal';
 
 export const POST: RequestHandler = async ({ request, locals, url }) => {
@@ -25,19 +24,18 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
 	const secret = env.STRIPE_SECRET_KEY;
 	if (!secret) {
 		return json(
-			{ success: false, configured: false, error: 'Billing portal is not yet configured.' },
+			{ success: false, configured: false, error: 'Subscription management is not yet configured.' },
 			{ status: 503 }
 		);
 	}
 
-	const customerId = await getProBillingCustomerId(locals.user.uid);
+	const { customerId } = await readProBillingState(adminDb, locals.user.uid);
 	if (!customerId) {
 		return json(
 			{
 				success: false,
-				hasBillingAccount: false,
-				error:
-					'No direct aiva.vet notes subscription was found for this account. Free 30-day pilots end on their own with nothing charged; clinic plans are managed in VetSorcery.'
+				code: 'no_billing_account',
+				error: 'There is no aiva.vet notes Pro billing account for this sign-in.'
 			},
 			{ status: 404 }
 		);
@@ -55,8 +53,8 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
 	});
 
 	if (!result.ok) {
-		console.error('Pro portal: Stripe session creation failed', result.status, result.detail);
-		throw error(502, 'Unable to open billing portal. Please try again.');
+		console.error('Pro portal: Stripe portal session creation failed', result.status, result.detail);
+		throw error(502, 'Unable to open subscription management. Please try again.');
 	}
 
 	return json({ success: true, url: result.url, sessionId: result.sessionId });

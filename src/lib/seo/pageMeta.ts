@@ -42,19 +42,16 @@ export const PUBLIC_PAGES: Record<string, PageMeta> = {
 			'Press kit and media resources for aiva.vet notes — the AI-powered veterinary clinical documentation tool. Voice-to-SOAP draft notes that the vet checks.'
 	},
 	'/terms': {
-		title: 'Terms of Service | aiva.vet notes',
-		description:
-			'Terms of Service for aiva.vet notes, operated by AIVA Pty Ltd (ABN 85 693 383 292) in Queensland, Australia.'
+		title: 'Terms | aiva.vet notes',
+		description: 'Terms for an aiva.vet notes Pro subscription.'
 	},
 	'/privacy': {
-		title: 'Privacy Policy | aiva.vet notes',
-		description:
-			'How aiva.vet notes (AIVA Pty Ltd, ABN 85 693 383 292) handles audio, transcripts, account data, and billing under the Australian Privacy Principles.'
+		title: 'Privacy | aiva.vet notes',
+		description: 'What information aiva.vet notes handles and where it goes.'
 	},
 	'/refunds': {
 		title: 'Refund Policy | aiva.vet notes',
-		description:
-			'Cancellation and refund policy for aiva.vet notes Pro (A$49 a month per vet, GST-inclusive) by AIVA Pty Ltd.'
+		description: 'How cancelling and refunds work for aiva.vet notes Pro.'
 	}
 };
 
