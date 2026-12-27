@@ -1,25 +1,14 @@
-# Live checks
+# Offline scribe scoring
 
-These call real services and cost money, so `npm test` never runs them.
+Live model evaluation is disabled. No environment flag enables paid calls. A future live runner requires explicit owner authorisation, an enforced spending ceiling and isolated credentials. Stripe test approval does not apply.
 
-## Scribe truth check
-
-Does the AI note carry every fact the vet said, and nothing the vet did not say?
+Use only synthetic saved outputs. Run in a network-denied workspace without cloud secrets. The scorer refuses missing inputs and cannot fall back to live inference.
 
 ```bash
-npm run eval:scribe
+SCRIBE_EVAL_RESCORE=/absolute/path/to/results.json npm run eval:scribe
 ```
 
-- **What runs:** ten scripted consults (`src/lib/scribeEval/corpus.ts`), three times each, through the same
-  code as a Pro note on vetnotes.me: `redactPII`, then `structureTranscript` with the real prompt, model
-  chain, settings and time limit. Sign-in, the Pro check and the rate limit are skipped.
-- **What it needs:** a signed-in `gcloud` that may call Vertex in the project, or `GOOGLE_TOKEN`.
-- **Cost:** 30 short calls to a Flash model per run, about 4 minutes.
-- **Output:** `eval-results/scribe-truth/<time>-<commit>/report.md` and `results.json` (not committed).
-  The run fails if any note fails, any stated fact is missing, or anything not said is found.
-  Limits and other settings are listed at the top of `scribe-truth.eval.ts`.
-- **After changing a rule or the corpus:** score saved notes again without calling the model:
-  `SCRIBE_EVAL_RESCORE=eval-results/scribe-truth/<run>/results.json npm run eval:scribe`.
+Output goes to a new rescore folder. Failed quality assertions are findings. Do not relax thresholds to pass a run.
 
 ### How notes are scored
 
