@@ -9,6 +9,7 @@
         pushToPIMS,
     } from "$lib/services/aiva";
     import { structureViaCloud, structureViaGemini, CloudStructuringUnavailable } from "$lib/services/gemini";
+    import { consultDraft } from "$lib/vetRecord/consultDraft";
     import { noteForRecord } from "$lib/soapPrompt";
     import { asCheckable, checkNote, type NoteFlag } from "$lib/noteCheck";
     import { redactPII } from "$lib/utils/redactor";
@@ -423,33 +424,27 @@
         status = "Copied to Clipboard";
     }
 
-    function exportToVet() {
-        if (!soapNote) return;
-        const doc = {
-            version: "1.1",
-            type: "soap_note",
-            id: `vet_${Date.now()}`,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-            source: "vetnotes",
-            patient: {
-                id: $selectedPatient?.id || "unknown",
-                species: $selectedPatient?.species || "canine",
-                ...($selectedPatient?.name ? { name: $selectedPatient.name } : {}),
-                ...($selectedPatient?.breed ? { breed: $selectedPatient.breed } : {})
-            },
-            data: noteForRecord(soapNote)
-        };
-        const blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `consult_${Date.now()}.vet`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        status = "Exported .vet file";
+    async function exportToVet() {
+        if (!transcript.trim() || isProcessing || isRecording) return;
+        const patient = $selectedPatient;
+        if (!window.confirm(`Export this unsigned draft for ${patient?.name || 'an unidentified patient'}? Check the patient and displayed text first. This file is not a clinical signature.`)) return;
+        try {
+            const doc = await consultDraft(transcript, patient);
+            const url = URL.createObjectURL(new Blob([JSON.stringify(doc)], { type: 'application/json' }));
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `consult_${Date.now()}.vet`;
+            document.body.appendChild(a);
+            try {
+                a.click();
+                status = "Unsigned .vet download requested";
+            } finally {
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+        } catch {
+            status = "Export failed. Check your draft or use Copy Note.";
+        }
     }
 
     async function handlePushToPIMS() {
@@ -505,6 +500,17 @@
         clearWorkspace();
     }
 
+    function replaceWithManualText(text: string) {
+        // A stale SOAP draft must not overwrite, export or sync a corrected dictation.
+        draftGeneration++;
+        soapNote = null;
+        checkedDictation = "";
+        keyInsights = 0;
+        rawTranscript = text;
+        transcript = text;
+        status = "Manual draft. Copy and export use the edited text.";
+    }
+
     function handleEditorInput(e: Event) {
         const target = e.target as HTMLTextAreaElement;
         const val = target.value;
@@ -519,7 +525,7 @@
                 showAxisPicker = true;
             }
         }
-        rawTranscript = val;
+        replaceWithManualText(val);
     }
 
     function handleAxisSave(event: CustomEvent<Record<string, string>>) {
@@ -527,8 +533,7 @@
         const expansion = ShorthandEngine.expand(activeAxisType, event.detail);
         const pre = rawTranscript.substring(0, activeTriggerRange.start);
         const post = rawTranscript.substring(activeTriggerRange.end);
-        rawTranscript = pre + expansion + post;
-        transcript = rawTranscript;
+        replaceWithManualText(pre + expansion + post);
         showAxisPicker = false;
         activeAxisType = null;
     }
@@ -719,11 +724,11 @@
                         {/if}
                     </div>
 
-                    <button on:click={exportToVet} disabled={!soapNote} class="px-3 py-1.5 text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-all disabled:opacity-40">Export .vet</button>
+                    <button on:click={exportToVet} disabled={!transcript.trim() || isRecording || isProcessing} class="px-3 py-1.5 text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-all disabled:opacity-40">Export .vet</button>
                     <button on:click={copyToClipboard} disabled={!transcript} class="px-3 py-1.5 text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-all disabled:opacity-40">Copy Note</button>
                     <button
                         on:click={handlePushToPIMS}
-                        disabled={!transcript || isPushing || !$isAuthenticated}
+                        disabled={!soapNote || !transcript || isPushing || !$isAuthenticated}
                         title={!$isAuthenticated ? 'Sign in to send this note to VetSorcery' : 'Saves this note to your VetSorcery account. It does not write to ezyVet or any other system.'}
                         class="px-3 py-1.5 text-xs font-semibold {isPushing ? 'bg-blue-800' : !$isAuthenticated ? 'bg-gray-700 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-500'} rounded-xl transition-all shadow-lg disabled:opacity-40"
                     >
@@ -823,7 +828,7 @@
                     <button on:click={confirmClearWorkspace} class="text-xs font-semibold text-white/20 hover:text-white/60 transition-colors">Clear all</button>
                 </div>
                 <div class="flex flex-1">
-                    <textarea bind:value={rawTranscript} on:input={handleEditorInput} class="flex-grow bg-transparent p-6 font-mono text-sm leading-relaxed text-white/80 focus:outline-none resize-none" placeholder="Draft clinical notes here..."></textarea>
+                    <textarea disabled={isRecording} bind:value={rawTranscript} on:input={handleEditorInput} class="flex-grow bg-transparent p-6 font-mono text-sm leading-relaxed text-white/80 focus:outline-none resize-none" placeholder="Draft clinical notes here..."></textarea>
                     <div class="w-56 border-l border-white/5 p-4 bg-black/20 hidden lg:block">
                         <ReferenceSidebar transcript={transcript || rawTranscript} />
                     </div>

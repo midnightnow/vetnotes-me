@@ -65,3 +65,35 @@ it('shows mock draft separately from suggestions',async()=>{
  expect(record).not.toContain('Review history separately');
  expect(document.querySelector('[data-testid="aiva-suggestions"]')?.textContent).toContain('Review history separately');
 });
+
+it('exports a corrected consultation through the actual reader, unsigned and without suggestions', async () => {
+ const { readVetnotesFile } = await import('../vetRecord/reader');
+ const { speech, click } = setup();
+ await click();
+ speech().onresult({resultIndex:0, results:[{0:{transcript:'Owner declined radiographs.'},isFinal:true}]});
+ await click('Stop');
+ const edit=document.querySelector<HTMLTextAreaElement>('textarea[placeholder="Draft clinical notes here..."]')!;
+ edit.value='Correction. Imaging deferred by owner.'; edit.dispatchEvent(new Event('input')); await tick();
+ const capture=vi.fn((_blob:Blob) => 'blob:test');
+ vi.stubGlobal('URL',class extends URL { static createObjectURL=capture; static revokeObjectURL=vi.fn(); });
+ vi.spyOn(HTMLAnchorElement.prototype,'click').mockImplementation(()=>{});
+ const button=[...document.querySelectorAll('button')].find(b=>b.textContent?.trim()==='Export .vet')!;
+ button.click();
+ await vi.waitFor(()=>expect(capture).toHaveBeenCalledOnce());
+ const json=await new Promise<string>((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(String(reader.result));
+  reader.onerror=()=>reject(reader.error);
+  reader.readAsText(capture.mock.calls[0][0]);
+ });
+ const opened=await readVetnotesFile(json);
+ expect(opened.kind).toBe('record');
+ if(opened.kind!=='record') throw new Error('reader rejected draft');
+ expect(opened.integrity.ok).toBe(true);
+ expect(opened.record.notes[0].signoff).toBe('unsigned');
+ expect(opened.record.subject.species).toBeNull();
+ expect(opened.text).toContain(edit.value);
+ expect(json).not.toMatch(/Review history separately|declined radiographs/);
+ const altered=await readVetnotesFile(json.replace('Imaging deferred','Imaging accepted'));
+ expect(altered).toMatchObject({kind:'record',integrity:{ok:false,reason:'note_changed'}});
+});
