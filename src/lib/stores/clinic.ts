@@ -48,14 +48,6 @@ export async function initClinicContext(): Promise<void> {
         clinicContext.set(clinic);
         subscription.set(sub);
 
-        // Auto-populate Gemini API key from VetSorcery profile if available
-        // This means Pro users don't need to manually enter BYOK
-        if (clinic?.geminiApiKey && typeof window !== 'undefined') {
-            const stored = localStorage.getItem('aiva_api_key');
-            if (!stored) {
-                localStorage.setItem('aiva_api_key', clinic.geminiApiKey);
-            }
-        }
     } catch (error) {
         console.error('Failed to init clinic context:', error);
     } finally {

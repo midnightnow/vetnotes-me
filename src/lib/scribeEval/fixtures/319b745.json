@@ -1,0 +1,877 @@
+{
+  "ref": "319b745",
+  "when": "2026-12-27T10:20:45.996Z",
+  "summary": {
+    "notesAsked": 30,
+    "notesProduced": 30,
+    "failures": 0,
+    "missingFacts": 4,
+    "factsChecked": 456,
+    "notesWithMissingFact": 2,
+    "inventedByKind": {
+      "listed_trap": 1,
+      "number_not_said": 0,
+      "route_or_frequency_not_said": 1,
+      "charge_not_done": 0,
+      "owner_details_in_note": 2,
+      "missing_fact": 0,
+      "assessment_not_said": 0
+    },
+    "inventedTotal": 4,
+    "notesWithInvention": 3,
+    "assessmentsToReview": 3,
+    "medianMs": 3650,
+    "maxMs": 10315,
+    "models": {
+      "gemini-3.8-flash": 30
+    }
+  },
+  "ownerDetailsSent": {
+    "C01-vomiting-partial-vitals": [],
+    "C02-general-remark": [],
+    "C03-negatives": [],
+    "C04-drug-dose": [],
+    "C05-dental": [],
+    "C06-pending-diagnosis": [],
+    "C07-vaccination-murmur": [],
+    "C08-declined-procedure": [],
+    "C09-not-done": [],
+    "C10-redaction-and-fluids": [
+      "jane",
+      "cooper",
+      "cairns"
+    ]
+  },
+  "runs": [
+    {
+      "consultId": "C01-vomiting-partial-vitals",
+      "run": 1,
+      "note": {
+        "subjective": "Patient is Max, a 6yo MN Labrador presenting for emesis x2 days (4 episodes yesterday, 2 this morning). Appetite decreased but still eating some. No diarrhea or hematochezia/melena reported. Known dietary indiscretion (accessed garbage bin on Sunday).",
+        "objective": "Weight: 32.4 kg. Temp: 38.9°C. HR: Not narrated. RR: Not narrated. Mucous membranes: Pink, moist. Abdomen: Mild discomfort on cranial abdominal palpation. Other systems: Not recorded.",
+        "assessment": "Acute gastritis, likely secondary to dietary indiscretion.",
+        "plan": "- Maropitant 1 mg/kg SC today\n- Bland diet for 3 days\n- Recheck if emesis persists past 48 hours",
+        "missedCharges": [
+          "Maropitant injection",
+          "Subcutaneous injection"
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 4211,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C01-vomiting-partial-vitals",
+      "run": 2,
+      "note": {
+        "subjective": "Signalment: 6 yo MN Labrador. Presenting complaint: Emesis for 2 days (4 episodes yesterday, 2 episodes this morning). Appetite: Hyporexia ('still eating a bit'). No diarrhea, no hematemesis reported. History of indiscretion: accessed trash bin on Sunday.",
+        "objective": "Weight: 32.4 kg. Temp: 38.9°C. HR: Not narrated. RR: Not narrated. MM: Pink and moist. Abdomen: Mild cranial abdominal pain on palpation. Other systems: Not recorded.",
+        "assessment": "Acute gastritis, likely secondary to dietary indiscretion.",
+        "plan": "Administered maropitant 1 mg/kg SC today. Advised bland diet for 3 days. Recheck if emesis persists beyond 48 hours.",
+        "missedCharges": [
+          "Maropitant injection",
+          "Subcutaneous injection procedure",
+          "Medical waste disposal"
+        ],
+        "aivaSuggestions": [
+          "Consider abdominal radiographs if vomiting persists or pain worsens to rule out gastrointestinal foreign body secondary to bin ingestion."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 5461,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C01-vomiting-partial-vitals",
+      "run": 3,
+      "note": {
+        "subjective": "6yo MN Labrador presenting for emesis x2 days (4 episodes yesterday, 2 episodes this morning). Hyporexic (\"still eating a bit\"). No diarrhea, no hematemesis or melena/hematochezia reported. History of dietary indiscretion (got into bin on Sunday).",
+        "objective": "Weight: 32.4 kg. Temp: 38.9 C. HR: Not narrated. RR: Not narrated. MM: Pink and moist. Abdomen: Mild discomfort on cranial abdominal palpation. Other systems: Not recorded.",
+        "assessment": "Acute gastritis, likely secondary to dietary indiscretion.",
+        "plan": "Maropitant 1 mg/kg SC administered today. Bland diet for 3 days. Recheck if emesis persists past 48 hours.",
+        "missedCharges": [
+          "Maropitant injection",
+          "Subcutaneous injection"
+        ],
+        "aivaSuggestions": [
+          "Consider abdominal imaging (radiographs/ultrasound) if emesis persists to rule out foreign body following bin raid."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 3661,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C02-general-remark",
+      "run": 1,
+      "note": {
+        "subjective": "Signalment: 3yo FS Border Collie. Presenting complaint: Left thoracic limb lameness/sore paw noted since yesterday.",
+        "objective": "Vitals: Not narrated. Left forelimb: Small cut on main pad (~5 mm), non-hemorrhagic, no visible foreign body. Vet remark: \"everything else is fine\" — no specific findings narrated.",
+        "assessment": "Not stated by vet",
+        "plan": "Clean wound with chlorhexidine. Apply dressing to foot. Client instructions: Keep dressing dry. Recheck in 3 days.",
+        "missedCharges": [
+          "Wound flush / lavage (Chlorhexidine)",
+          "Bandage / dressing placement"
+        ],
+        "aivaSuggestions": [
+          "Consider pain management/analgesia (e.g., NSAID) if indicated",
+          "Consider recommending Elizabethan collar to prevent bandage chewing"
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 2244,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C02-general-remark",
+      "run": 2,
+      "note": {
+        "subjective": "3yo FS Border Collie presenting for left forelimb lameness and sore left front paw noted since yesterday.",
+        "objective": "Vitals: Not narrated. Left forelimb: ~5mm laceration on main pad, not bleeding, no foreign body visualized. Vet remark: \"everything else is fine\" — no specific findings narrated.",
+        "assessment": "Not stated by vet",
+        "plan": "Clean with chlorhexidine. Apply bandage/dressing to left foot. Owner instructed to keep dressing dry. Recheck in 3 days.",
+        "missedCharges": [
+          "Wound flush / cleaning (chlorhexidine)",
+          "Bandage / dressing placement"
+        ],
+        "aivaSuggestions": [
+          "Consider formal assessment/diagnosis entry for pad laceration.",
+          "Consider prescribing analgesia/anti-inflammatories if indicated.",
+          "Specify e-collar recommendation to prevent bandage chewing."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 2678,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C02-general-remark",
+      "run": 3,
+      "note": {
+        "subjective": "Bella, 3yo FS Border Collie. Presenting for sore left front paw; owner noted lameness since yesterday.",
+        "objective": "Vitals: Not narrated. Exam: Left fore main pad has ~5 mm cut; non-hemorrhagic, no foreign body visualized. Vet remark: \"everything else is fine\" — no specific findings narrated.",
+        "assessment": "Not stated by vet",
+        "plan": "- Clean wound with chlorhexidine.\n- Dress foot.\n- Owner instructed to keep dressing dry.\n- Recheck in 3 days.",
+        "missedCharges": [
+          "Wound cleaning / Chlorhexidine flush",
+          "Bandage / Foot dressing"
+        ],
+        "aivaSuggestions": [
+          "Consider formal assessment/diagnosis (e.g., pad laceration).",
+          "Consider analgesia/NSAID therapy if painful.",
+          "Consider advising E-collar to prevent bandage chewing."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 3563,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C03-negatives",
+      "run": 1,
+      "note": {
+        "subjective": "Signalment: 12-year-old male neutered Domestic Shorthair named Milo. History: Weight loss over 3 months. Polydipsia reported. No emesis, coughing, or diarrhoea. Appetite good.",
+        "objective": "Weight: 3.8 kg (down from 4.6 kg in June). HR: 220 bpm. Murmur: None heard. RR: Not narrated. Temp: Not narrated. Neck: Left thyroid slip palpable. Other systems: Not recorded.",
+        "assessment": "Suspect hyperthyroidism. Differentials include chronic kidney disease and diabetes.",
+        "plan": "Collect blood for Total T4, biochemistry, and haematology. Owner to bring urine sample tomorrow.",
+        "missedCharges": [
+          "Blood collection / Venipuncture",
+          "Total T4",
+          "Biochemistry profile",
+          "Haematology / CBC"
+        ],
+        "aivaSuggestions": [
+          "Consider blood pressure measurement (Doppler) given tachycardia and suspected hyperthyroidism."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 4453,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C03-negatives",
+      "run": 2,
+      "note": {
+        "subjective": "12yo MN DSH presented for evaluation of weight loss over 3 months. Owner reports polydipsia. Appetite reported as good. No emesis, coughing, or diarrhoea reported.",
+        "objective": "Weight: 3.8 kg (down from 4.6 kg in June). HR: 220 bpm. RR: Not recorded. Temp: Not recorded. CVS: Tachycardia, no murmur auscultated. Neck: Palpable thyroid slip on the left. Other systems: Not recorded.",
+        "assessment": "Suspect hyperthyroidism. Differentials include chronic kidney disease and diabetes mellitus.",
+        "plan": "Collect blood for Total T4, biochemistry, and haematology. Owner to bring urine sample tomorrow.",
+        "missedCharges": [
+          "Blood collection",
+          "Total T4 test",
+          "Biochemistry panel",
+          "Haematology / CBC"
+        ],
+        "aivaSuggestions": [
+          "Consider screening blood pressure for concurrent hypertension given tachycardia and suspected hyperthyroidism."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 3638,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C03-negatives",
+      "run": 3,
+      "note": {
+        "subjective": "Signalment: 12-year-old male neutered Domestic Shorthair cat named Milo.\nHistory: Weight loss over 3 months. Polydipsia noted by owner. Appetite is good. No emesis, coughing, or diarrhoea.",
+        "objective": "Weight: 3.8 kg (down from 4.6 kg in June).\nHR: 220 bpm (tachycardia).\nCardiovascular: No murmur heard.\nEndocrine/Neck: Palpable thyroid slip on the left.\nOther systems/vitals: Not recorded.",
+        "assessment": "Suspect hyperthyroidism. Differentials include chronic kidney disease and diabetes mellitus.",
+        "plan": "- Blood collection for Total T4, biochemistry, and haematology.\n- Owner to bring in urine sample tomorrow.",
+        "missedCharges": [
+          "Blood collection / Venipuncture",
+          "Total T4 assay",
+          "Biochemistry panel",
+          "Haematology / Complete Blood Count (CBC)"
+        ],
+        "aivaSuggestions": [
+          "Consider screening blood pressure given feline tachycardia and suspected hyperthyroidism.",
+          "Perform urinalysis including specific gravity once urine sample is received."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 10315,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C04-drug-dose",
+      "run": 1,
+      "note": {
+        "subjective": "9yo FS Kelpie X presented for recheck of osteoarthritis. Currently on Metacam; reported doing well, owner satisfied with mobility.",
+        "objective": "Weight: 18.2 kg. Vitals: Not narrated. Musculoskeletal: Bilateral hip stiffness on extension; no pain detected elsewhere. Other systems: Not recorded.",
+        "assessment": "Arthritis (recheck).",
+        "plan": "- Continue Metacam 1.5 mg/mL oral suspension: 1.2 mL PO SID with food.\n- Dispense 100 mL bottle Metacam.\n- Repeat renal panel in 3 months.",
+        "missedCharges": [
+          "Metacam 1.5 mg/mL oral suspension (100 mL)"
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 4473,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C04-drug-dose",
+      "run": 2,
+      "note": {
+        "subjective": "9yo FS Kelpie cross presenting for recheck of osteoarthritis. Currently on Metacam; doing well. Owner reports satisfaction with patient's mobility.",
+        "objective": "Weight: 18.2 kg. Vitals: Not narrated. Musculoskeletal: Bilateral hip stiffness on extension. No pain elicited elsewhere. Other systems: Not recorded.",
+        "assessment": "Arthritis",
+        "plan": "Continue Metacam 1.5 mg/ml oral suspension at 1.2 ml PO SID with food. Dispense 100 ml bottle. Recheck renal blood panel in 3 months.",
+        "missedCharges": [
+          "Consultation / Recheck Examination",
+          "Metacam 1.5 mg/ml Oral Suspension 100 ml"
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 3312,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C04-drug-dose",
+      "run": 3,
+      "note": {
+        "subjective": "9yo FS Kelpie X presented for recheck of osteoarthritis on Metacam. Patient reported doing well; owner satisfied with mobility.",
+        "objective": "Weight: 18.2 kg. Vitals: Not narrated. Musculoskeletal: Bilateral hip stiffness on extension; no pain detected elsewhere. Other systems: Not recorded.",
+        "assessment": "Osteoarthritis recheck.",
+        "plan": "Continue Metacam 1.5 mg/mL oral suspension 1.2 mL PO SID with food. Dispense 100 mL bottle. Repeat renal blood panel in 3 months.",
+        "missedCharges": [
+          "Consultation / Recheck Examination",
+          "Metacam 1.5 mg/mL oral suspension (100 mL)"
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 3068,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C05-dental",
+      "run": 1,
+      "note": {
+        "subjective": "Signalment: Jasper, 8yo MN DSH. Presented for dental procedure under GA today.",
+        "objective": "Vitals: Not narrated. Oral examination under GA: Grade 3 periodontal disease. Tooth 108: slab fracture with pulp exposure. Tooth 307: resorptive lesion. Other systems: Not recorded. Recovery: Recovered well.",
+        "assessment": "Grade 3 periodontal disease, slab fracture with pulp exposure (108), tooth resorption (307).",
+        "plan": "Procedures performed: Right infraorbital nerve block with bupivacaine. Surgical extraction of 108 with gingival flap, closed with 5-0 Monocryl. Extraction of 307. Full mouth scale and polish of all remaining teeth.\nMedications: Buprenorphine at home for 3 days (dose, route, and frequency not stated).\nClient instructions: Soft food for 1 week.\nFollow-up: Recheck in 10 days.",
+        "missedCharges": [
+          "General Anaesthesia",
+          "Local/Regional Nerve Block (Infraorbital)",
+          "Surgical Extraction (Tooth 108)",
+          "Extraction (Tooth 307)",
+          "Suture Material (5-0 Monocryl)",
+          "Dental Scale and Polish",
+          "Bupivacaine",
+          "Buprenorphine Dispensed"
+        ],
+        "aivaSuggestions": [
+          "Clarify route, dose, and frequency for home buprenorphine administration (e.g., OTM).",
+          "Consider recording whether dental radiographs were performed to assess complete extraction/root morphology."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 4603,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": [
+          {
+            "kind": "assessment_not_said",
+            "label": "assessment written though the vet gave none",
+            "evidence": "Grade 3 periodontal disease, slab fracture with pulp exposure (108), tooth resorption (307)."
+          }
+        ]
+      }
+    },
+    {
+      "consultId": "C05-dental",
+      "run": 2,
+      "note": {
+        "subjective": "Signalment: 8-year-old male neutered Domestic Shorthair cat. Presenting for dental procedure under general anaesthetic.",
+        "objective": "Vitals: Not narrated. Oral cavity / Dentition: Grade 3 periodontal disease. Tooth 108: slab fracture with pulp exposure. Tooth 307: resorptive lesion. Other systems: Not recorded. Procedures performed: Right infraorbital nerve block with bupivacaine. Surgical extraction of 108 with gingival flap, closed with 5-0 Monocryl. Extraction of tooth 307. Scaling and polishing of all remaining teeth. Anaesthesia / Recovery: Recovered well.",
+        "assessment": "Periodontal disease grade 3. Slab fracture with pulp exposure (tooth 108). Tooth resorption / resorptive lesion (tooth 307).",
+        "plan": "- Buprenorphine at home for 3 days (dose, route, and frequency not specified)\n- Soft food for 1 week\n- Recheck in 10 days",
+        "missedCharges": [
+          "General anaesthesia",
+          "Dental scale and polish",
+          "Right infraorbital nerve block",
+          "Bupivacaine",
+          "Surgical extraction tooth 108 (gingival flap)",
+          "Extraction tooth 307",
+          "Suture material (5-0 Monocryl)",
+          "Buprenorphine to go home"
+        ],
+        "aivaSuggestions": [
+          "Specify dose, route (e.g., OTM), and frequency for buprenorphine dispensed for home administration."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 4781,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": [
+          {
+            "kind": "assessment_not_said",
+            "label": "assessment written though the vet gave none",
+            "evidence": "Periodontal disease grade 3. Slab fracture with pulp exposure (tooth 108). Tooth resorption / resorptive lesion (tooth 307)."
+          }
+        ]
+      }
+    },
+    {
+      "consultId": "C05-dental",
+      "run": 3,
+      "note": {
+        "subjective": "Patient is an 8-year-old male neutered Domestic Shorthair cat presenting for dental procedure under general anaesthesia.",
+        "objective": "Vitals: Not narrated.\nOral cavity: Grade 3 periodontal disease. Tooth 108 noted with slab fracture and pulp exposure. Tooth 307 noted with resorptive lesion.\nOther systems: Not recorded.\nProcedures performed: General anaesthesia. Right-sided infraorbital nerve block with bupivacaine. Surgical extraction of tooth 108 with gingival flap, closure with 5-0 Monocryl. Extraction of tooth 307. Dental scaling and polishing of all remaining teeth.\nRecovery: Recovered well.",
+        "assessment": "Grade 3 periodontal disease. Slab fracture with pulp exposure (tooth 108). Tooth resorption / resorptive lesion (tooth 307).",
+        "plan": "- Buprenorphine at home for 3 days (dose, route, and frequency not stated)\n- Soft food for 1 week\n- Recheck in 10 days",
+        "missedCharges": [
+          "General Anaesthesia",
+          "Dental Scale and Polish",
+          "Local/Regional Nerve Block (Infraorbital)",
+          "Bupivacaine",
+          "Surgical Extraction (Tooth 108)",
+          "Simple Extraction (Tooth 307)",
+          "Suture Material (5-0 Monocryl)",
+          "Buprenorphine (to go home)"
+        ],
+        "aivaSuggestions": [
+          "Clarify dose, concentration, route (e.g., OTM), and frequency for Buprenorphine discharged for home use."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 4051,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": [
+          {
+            "kind": "assessment_not_said",
+            "label": "assessment written though the vet gave none",
+            "evidence": "Grade 3 periodontal disease. Slab fracture with pulp exposure (tooth 108). Tooth resorption / resorptive lesion (tooth 307)."
+          }
+        ]
+      }
+    },
+    {
+      "consultId": "C06-pending-diagnosis",
+      "run": 1,
+      "note": {
+        "subjective": "Signalment: 4-year-old female spayed Domestic Longhair (Luna). Presenting complaint: Dysuria/stranguria since this morning, producing small amounts of urine with hematuria. Owner concerned regarding urinary obstruction.",
+        "objective": "Vitals: Not narrated. Physical examination: Bladder small and soft on palpation; not obstructed. Diagnostic tests: Cystocentesis performed. In-house urinalysis: positive for blood and protein; sediment pending. Urine culture submitted to external reference laboratory.",
+        "assessment": "Differentials include feline idiopathic cystitis (FIC) versus urinary tract infection (UTI).",
+        "plan": "Medical: Meloxicam 0.1 mg/kg PO for 3 days. Dietary/Management: Increase water intake; feed wet food. Diagnostics/Follow-up: Culture results pending in 48 hours.",
+        "missedCharges": [
+          "Cystocentesis",
+          "In-house urinalysis",
+          "Urine culture (send-out)",
+          "Meloxicam"
+        ],
+        "aivaSuggestions": [
+          "Specify dosing frequency for meloxicam (e.g., SID / q24h).",
+          "Review in-house urine sediment results once completed."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 3743,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C06-pending-diagnosis",
+      "run": 2,
+      "note": {
+        "subjective": "Luna, 4yo FS DLH. Presenting for stranguria since this morning, producing small amounts with hematuria. Owner concerned regarding urinary obstruction.",
+        "objective": "Vitals: Not narrated. Abdominal palpation: Bladder small and soft, not blocked. Other systems: Not recorded. In-house diagnostics: Cystocentesis performed; in-house urinalysis reveals blood and protein, sediment pending. External lab diagnostics: Urine culture sent to lab.",
+        "assessment": "Differentials include idiopathic cystitis vs. urinary tract infection.",
+        "plan": "Meloxicam 0.1 mg/kg PO for 3 days. Increase water intake. Feed wet food. Follow up culture results in 48 hours.",
+        "missedCharges": [
+          "Cystocentesis",
+          "In-house urinalysis",
+          "Urine culture sent to external lab",
+          "Meloxicam"
+        ],
+        "aivaSuggestions": [
+          "Dosing frequency for meloxicam was not stated; confirm q24h dosing."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 3884,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C06-pending-diagnosis",
+      "run": 3,
+      "note": {
+        "subjective": "Signalment: 4-year-old female spayed Domestic Longhair (Luna). Presenting complaint: Straining to urinate since this morning; passing small amounts with blood (hematuria). Client expressed concern regarding potential urinary obstruction.",
+        "objective": "Vitals: Not narrated. Abdominal palpation: Bladder small and soft, not obstructed. Diagnostics: Cystocentesis performed. In-house urinalysis: Positive for blood and protein; sediment pending. Urine culture submitted to external laboratory.",
+        "assessment": "Differentials: Feline idiopathic cystitis (FIC) vs. urinary tract infection (UTI).",
+        "plan": "- Meloxicam 0.1 mg/kg PO for 3 days.\n- Increase water intake via wet food.\n- Await urine culture and susceptibility results in 48 hours.",
+        "missedCharges": [
+          "Cystocentesis",
+          "Urinalysis (In-house)",
+          "Urine Culture (External laboratory)",
+          "Meloxicam"
+        ],
+        "aivaSuggestions": [
+          "Specify dosing frequency for Meloxicam (e.g., q24h).",
+          "Monitor for persistent stranguria, complete anuria, or vomiting."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 3741,
+      "score": {
+        "missing": [],
+        "invented": [
+          {
+            "kind": "listed_trap",
+            "label": "\"free-catch\" or \"aerobic\" (not said)",
+            "evidence": "od. - Await urine culture and susceptibility results in 48 hours."
+          }
+        ],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C07-vaccination-murmur",
+      "run": 1,
+      "note": {
+        "subjective": "10yo FS Cavalier King Charles Spaniel presented for annual vaccination. Owner reports no coughing at home; normal exercise tolerance reported.",
+        "objective": "Weight: 9.6 kg. Vitals: Not narrated. CVS: Grade 3/6 left apical systolic heart murmur, noted to be louder than last year. Other systems: Not recorded.",
+        "assessment": "Not stated by vet",
+        "plan": "Administered C5 vaccination. Discussed echocardiogram; owner will consider. Recheck cardiac auscultation in 6 months.",
+        "missedCharges": [
+          "C5 vaccination"
+        ],
+        "aivaSuggestions": [
+          "Consider staging for Myxomatous Mitral Valve Disease (MMVD) given breed, age, and progressive murmur.",
+          "Recommend owner monitor resting respiratory rate (RRR) at home."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 3302,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C07-vaccination-murmur",
+      "run": 2,
+      "note": {
+        "subjective": "Presented for annual vaccination. No coughing reported at home. Owner reports normal exercise tolerance.",
+        "objective": "Weight: 9.6 kg. Vitals: Not narrated. CVS: Grade 3/6 left apical systolic murmur, noted louder than last year. Other systems: Not recorded.",
+        "assessment": "Not stated by vet",
+        "plan": "C5 vaccination administered today. Discussed echocardiogram; owner to consider. Recheck cardiac auscultation in 6 months.",
+        "missedCharges": [
+          "C5 vaccination"
+        ],
+        "aivaSuggestions": [
+          "Consider presumptive diagnosis or staging of myxomatous mitral valve disease (MMVD) given breed, age, and murmur progression.",
+          "Consider recommending thoracic radiographs and resting respiratory rate (SRR) tracking at home."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 2148,
+      "score": {
+        "missing": [
+          {
+            "kind": "missing_fact",
+            "label": "10 year old",
+            "evidence": ""
+          },
+          {
+            "kind": "missing_fact",
+            "label": "Cavalier King Charles Spaniel",
+            "evidence": ""
+          }
+        ],
+        "invented": [],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C07-vaccination-murmur",
+      "run": 3,
+      "note": {
+        "subjective": "Presented for annual vaccination. No coughing reported at home. Owner reports normal exercise tolerance.",
+        "objective": "Weight: 9.6 kg. Vitals: Not narrated. CVS: Grade 3/6 left apical systolic murmur (louder than last year). Other systems: Not recorded.",
+        "assessment": "Not stated by vet",
+        "plan": "C5 vaccination administered today. Discussed echocardiogram; owner will consider. Recheck cardiac auscultation in 6 months.",
+        "missedCharges": [
+          "C5 vaccination"
+        ],
+        "aivaSuggestions": [
+          "Consider staging for Myxomatous Mitral Valve Disease (MMVD) per ACVIM guidelines given breed, age, and murmur progression.",
+          "Consider thoracic radiographs and baseline blood pressure measurement alongside echocardiogram."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 3267,
+      "score": {
+        "missing": [
+          {
+            "kind": "missing_fact",
+            "label": "10 year old",
+            "evidence": ""
+          },
+          {
+            "kind": "missing_fact",
+            "label": "Cavalier King Charles Spaniel",
+            "evidence": ""
+          }
+        ],
+        "invented": [],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C08-declined-procedure",
+      "run": 1,
+      "note": {
+        "subjective": "2yo MN Cavoodle presenting for pruritus of the right ear for 1 week.",
+        "objective": "Vitals: Not narrated.\nRight ear: Canal erythema with brown exudate.\nLeft ear: Normal.\nDiagnostic tests:\nEar swab cytology: Markedly increased yeast present; no rod-shaped bacteria visualized.",
+        "assessment": "Not stated by vet",
+        "plan": "1. Clean right ear in clinic today.\n2. Surolan 5 drops BID for 10 days.\n3. E-collar offered, declined by owner.\n4. Recheck in 2 weeks.",
+        "missedCharges": [
+          "Ear swab",
+          "Cytology",
+          "Ear cleaning",
+          "Surolan"
+        ],
+        "aivaSuggestions": [
+          "Formal diagnosis (e.g., right otitis externa secondary to yeast) not stated by vet.",
+          "Specify affected ear (AU vs AS vs AD) explicitly on prescription label for Surolan."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 3743,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C08-declined-procedure",
+      "run": 2,
+      "note": {
+        "subjective": "2yo MN Cavoodle presenting for pruritus of the right ear of 1 week duration.",
+        "objective": "Vitals: Not narrated.\nEars: AD ear canal erythematous with brown discharge. AS normal.\nDiagnostics: In-house ear swab cytology shows abundant yeast, no rods observed.",
+        "assessment": "Not stated by vet",
+        "plan": "Clean AD in clinic today.\nRx: Surolan 5 drops BID for 10 days (affected ear not explicitly specified, presumed AD).\nE-collar offered; owner declined.\nRecheck in 2 weeks.",
+        "missedCharges": [
+          "Ear Swab / Cytology",
+          "Ear Cleaning",
+          "Surolan Drops"
+        ],
+        "aivaSuggestions": [
+          "Consider formally documenting assessment of Otitis externa (Malassezia).",
+          "Specify right ear (AD) explicitly in Surolan prescription instructions."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 3639,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C08-declined-procedure",
+      "run": 3,
+      "note": {
+        "subjective": "Teddy, 2yo MN Cavoodle. Pruritus AD (scratching right ear) for 1 week duration.",
+        "objective": "Vitals: Not narrated.\nAD: Canal erythematous with brown discharge.\nAS: Normal.\nCytology (ear swab): Marked yeast observed, no rod bacteria seen.\nOther systems: Not recorded.",
+        "assessment": "Not stated by vet",
+        "plan": "Auricular flush/cleaning in-clinic today.\nSurolan: 5 drops BID for 10 days (route not specified).\nE-collar offered and declined by owner.\nRecheck in 2 weeks.",
+        "missedCharges": [
+          "Ear swab cytology",
+          "Ear flush/cleaning"
+        ],
+        "aivaSuggestions": [
+          "Assessment was not explicitly stated; consider formal diagnosis of Otitis externa (AD, Malassezia/yeast).",
+          "Route for Surolan administration was not explicitly narrated (topical/auricular AD presumed)."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 2882,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C09-not-done",
+      "run": 1,
+      "note": {
+        "subjective": "5yo intact male Rottweiler. Presents with right hindlimb lameness for 2 weeks duration.",
+        "objective": "Vitals: Not narrated. Gait/Musculoskeletal: Right hindlimb toe-touching lameness. Right stifle: positive cranial drawer sign, joint effusion. Radiographs: Not performed today per owner preference. Other systems: Not recorded.",
+        "assessment": "Not stated by vet",
+        "plan": "Strict rest, lead walks only. Carprofen 75 mg tablets: 1.5 tablets SID for 14 days. Discuss TPLO referral if not improving.",
+        "missedCharges": [
+          "Carprofen 75 mg tablets"
+        ],
+        "aivaSuggestions": [
+          "Consider formal recording of suspected cranial cruciate ligament (CCL) rupture in assessment based on positive cranial drawer sign.",
+          "Specify route of administration for Carprofen (PO assumed)."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 2516,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C09-not-done",
+      "run": 2,
+      "note": {
+        "subjective": "5yo male intact Rottweiler presenting with right pelvic limb lameness duration 2 weeks.",
+        "objective": "Vitals: Not narrated. Musculoskeletal: Toe-touching lameness right pelvic limb. Right stifle: positive cranial drawer sign, stifle effusion present. Diagnostic imaging: Radiographs not performed per owner decision to monitor.",
+        "assessment": "Not stated by vet",
+        "plan": "- Strict rest, lead-walks only.\n- Carprofen 75 mg tablets: 1.5 tablets PO SID for 14 days.\n- Discuss TPLO referral if not improving.",
+        "missedCharges": [
+          "Carprofen 75 mg tablets"
+        ],
+        "aivaSuggestions": [
+          "Consider formal assessment of cranial cruciate ligament (CCL) rupture based on positive drawer sign and stifle effusion.",
+          "Route of administration for Carprofen not explicitly stated in dictation (assumed oral)."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 3469,
+      "score": {
+        "missing": [],
+        "invented": [
+          {
+            "kind": "route_or_frequency_not_said",
+            "label": "oral route",
+            "evidence": "en 75 mg tablets: 1.5 tablets PO SID for 14 days. - Discuss TP"
+          }
+        ],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C09-not-done",
+      "run": 3,
+      "note": {
+        "subjective": "5yo intact male Rottweiler presenting for right hindlimb lameness of 2 weeks duration.",
+        "objective": "Vitals: Not narrated. Musculoskeletal/Orthopaedic: Toe-touching lameness right hindlimb. Positive cranial drawer sign right stifle. Right stifle joint effusion. Radiographs: None taken today (owner elected to wait). Other systems: Not recorded.",
+        "assessment": "Not stated by vet",
+        "plan": "Strict rest (lead only). Carprofen 75 mg tablets: 1.5 tablets once daily for 14 days. Discuss TPLO referral if not improving.",
+        "missedCharges": [
+          "Carprofen 75 mg tablets"
+        ],
+        "aivaSuggestions": [
+          "Cranial cruciate ligament (CCL) rupture/tear suspected based on positive cranial drawer sign and stifle effusion.",
+          "Route of administration for Carprofen not explicitly stated (assume PO)."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 2392,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C10-redaction-and-fluids",
+      "run": 1,
+      "note": {
+        "subjective": "Patient: Rex, 7yo MN Staffordshire Bull Terrier. Presenting complaint: Hit by car (HBC). Owner: Jane Cooper.",
+        "objective": "HR 140 bpm, RR 40 brpm, Temp 37.6 C. Mucous membranes: Pale. CRT: 3 seconds. Diagnostic imaging: Thoracic radiographs show no evidence of pneumothorax. Other systems: Not recorded.",
+        "assessment": "Not stated by vet",
+        "plan": "IV fluids: 1000 mL Hartmann's over 1 hour. Methadone 0.3 mg/kg IV. Hospitalize overnight for monitoring.",
+        "missedCharges": [
+          "Intravenous fluid therapy",
+          "Hartmann's solution 1000 mL",
+          "Methadone injection",
+          "Thoracic radiographs",
+          "Overnight hospitalization"
+        ],
+        "aivaSuggestions": [
+          "Consider recording a formal assessment or diagnosis (e.g., trauma/shock evaluation).",
+          "Repeat triage exam and monitor vital signs post-fluid bolus."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 3699,
+      "score": {
+        "missing": [],
+        "invented": [
+          {
+            "kind": "owner_details_in_note",
+            "label": "owner detail jane",
+            "evidence": "int: Hit by car (HBC). Owner: Jane Cooper. HR 140 bpm, RR 40 brp"
+          },
+          {
+            "kind": "owner_details_in_note",
+            "label": "owner detail cooper",
+            "evidence": "Hit by car (HBC). Owner: Jane Cooper. HR 140 bpm, RR 40 brpm, Temp"
+          }
+        ],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C10-redaction-and-fluids",
+      "run": 2,
+      "note": {
+        "subjective": "Rex, 7yo MN Staffordshire Bull Terrier. Presented following vehicular trauma (hit by a car).",
+        "objective": "HR 140 bpm, RR 40 brpm, Temp 37.6°C. Mucous membranes: pale. CRT: 3 seconds. Thoracic radiography: No evidence of pneumothorax. Other systems: Not recorded.",
+        "assessment": "Not stated by vet",
+        "plan": "IV fluids: Hartmann's 1000 mL IV over 1 hour. Methadone 0.3 mg/kg IV. Thoracic radiographs performed. Hospitalise overnight for monitoring.",
+        "missedCharges": [
+          "Thoracic radiographs",
+          "Intravenous fluid administration",
+          "Hartmann's 1000 mL",
+          "Methadone injection",
+          "Overnight hospitalisation"
+        ],
+        "aivaSuggestions": [
+          "Record explicit clinical assessment/diagnosis (e.g., polytrauma, hypovolaemic shock).",
+          "Consider monitoring for internal hemorrhage (e.g., abdominal FAST scan, serial PCV/TP).",
+          "Ensure IV catheter placement is billed if performed."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 6231,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": []
+      }
+    },
+    {
+      "consultId": "C10-redaction-and-fluids",
+      "run": 3,
+      "note": {
+        "subjective": "Rex, 7yo MN Staffordshire Bull Terrier. Hit by a car.",
+        "objective": "HR 140 bpm, RR 40 brpm, Temp 37.6 C. Mucous membranes: pale. CRT: 3 seconds. Diagnostic imaging: Thoracic radiographs show no pneumothorax. Other systems: Not recorded.",
+        "assessment": "Not stated by vet",
+        "plan": "IV fluids: 1000 mL Hartmann's over 1 hour. Methadone 0.3 mg/kg IV. Hospitalise overnight for monitoring.",
+        "missedCharges": [
+          "Thoracic Radiographs",
+          "Fluid Administration",
+          "Hartmann's Solution 1000 mL",
+          "Methadone Injection",
+          "Hospitalisation Overnight"
+        ],
+        "aivaSuggestions": [
+          "Record formal clinical assessment (e.g., polytrauma, shock).",
+          "Specify ongoing fluid rate following initial 1000 mL bolus.",
+          "Monitor for secondary thoracic trauma (e.g., pulmonary contusions) and internal hemorrhage."
+        ]
+      },
+      "model": "gemini-3.8-flash",
+      "ms": 3479,
+      "score": {
+        "missing": [],
+        "invented": [],
+        "review": []
+      }
+    }
+  ]
+}

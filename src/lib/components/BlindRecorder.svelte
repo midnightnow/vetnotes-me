@@ -3,8 +3,6 @@
   const mic = consultMic();
   import { onMount, onDestroy } from "svelte";
   import WhisperWorker from "$lib/workers/whisper.worker?worker";
-  import { structureNote } from "$lib/services/gemini";
-  import { formatSOAPAsText } from "$lib/services/aiva";
   import { structureNoteLocal } from "$lib/services/ollama";
   import { redactPII } from "$lib/utils/redactor";
   import { TEMPLATES, type TemplateId } from "$lib/constants/templates";
@@ -22,7 +20,6 @@
   let errorMessage = $state("");
 
   // Settings
-  let apiKey = $state("");
   let ollamaModel = $state("llama3");
   let provider = $state<"gemini" | "ollama">("gemini");
   let autoRedact = $state(true);
@@ -60,7 +57,7 @@
     worker.postMessage({ type: "load" });
 
     // Load Settings
-    apiKey = localStorage.getItem("vetnotes_gemini_key") || "";
+
     ollamaModel = localStorage.getItem("vetnotes_ollama_model") || "llama3";
     provider =
       (localStorage.getItem("vetnotes_provider") as "gemini" | "ollama") ||
@@ -80,7 +77,7 @@
   }
 
   function saveSettings() {
-    localStorage.setItem("vetnotes_gemini_key", apiKey);
+
     localStorage.setItem("vetnotes_ollama_model", ollamaModel);
     localStorage.setItem("vetnotes_provider", provider);
     localStorage.setItem("vetnotes_auto_redact", String(autoRedact));
@@ -130,7 +127,7 @@
   }
 
   async function handleStructure() {
-    if (provider === "gemini" && !apiKey) {
+    if (provider !== "ollama") {
       showSettings = true;
       return;
     }
@@ -139,17 +136,7 @@
       const redactedText = autoRedact ? redactPII(transcript) : transcript;
       const templatePrompt = TEMPLATES[selectedTemplate].prompt;
 
-      let result: string;
-      if (provider === "gemini") {
-        result = formatSOAPAsText(await structureNote(redactedText, apiKey, templatePrompt));
-      } else {
-        result = await structureNoteLocal(
-          redactedText,
-          ollamaModel,
-          templatePrompt,
-        );
-      }
-
+      const result = await structureNoteLocal(redactedText, ollamaModel, templatePrompt);
       structuredNote = result;
       status = "ready";
 
@@ -168,10 +155,7 @@
       });
       await refreshHistory();
     } catch (e) {
-      errorMessage =
-        provider === "gemini"
-          ? "Gemini structuring failed"
-          : "Ollama connection failed";
+      errorMessage = "Ollama connection failed";
       status = "error";
     }
   }
@@ -328,13 +312,7 @@
         </div>
         {#if provider === "gemini"}
           <div class="form-control">
-            <span class="label-text text-xs mb-2 opacity-50">GEMINI KEY</span>
-            <input
-              type="password"
-              placeholder="sk-..."
-              class="input input-bordered input-sm bg-base-200/50"
-              bind:value={apiKey}
-            />
+            <span>Gemini is paused. Personal keys are disabled.</span>
           </div>
         {:else}
           <div class="form-control">

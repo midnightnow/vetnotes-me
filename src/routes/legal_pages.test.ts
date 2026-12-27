@@ -22,6 +22,10 @@ describe('legal pages SSR, metadata, and pricing links (#22 reconciled)', () => 
 		const privacy = read('src/routes/privacy/+page.svelte');
 		expect(privacy).toContain('may not catch everything');
 		expect(privacy).toContain('Names are not masked');
+		expect(privacy).toContain('Before cloud submission');
+		expect(privacy).toContain('review your transcript');
+		expect(privacy).toContain('restoring a browser tab');
+		expect(privacy).toContain('outside Australia');
 		expect(privacy).toContain('Browser microphone permission alone does not establish their consent');
 	});
 

@@ -20,7 +20,10 @@
  * Kept free of browser and server imports so the editor, the eval and vitest can all load it.
  */
 
+import { maskOwnerDetails } from './ownerPrivacy';
+
 export type NoteFlagKind =
+	| 'age_missing' | 'breed_missing' | 'test_not_said' | 'owner_identifier'
 	| 'number_not_said'
 	| 'route_or_frequency_not_said'
 	| 'species_conflict'
@@ -229,11 +232,13 @@ interface Found {
  */
 export function unsaidNumbersAndRoutes(record: string, transcript: string, allowNumbers: string[] = []): Found[] {
 	const found: Found[] = [];
-	const spoken = spokenNumbersToDigits(transcript);
+	// Roman murmur grades neither assert nor justify an IV medication route.
+	const grade = /\b(?:grade\s+IV\b|IV\s*\/\s*VI\b)/gi;
+	const spoken = spokenNumbersToDigits(transcript.replace(grade, ' '));
 	const blankAll = (text: string, pattern: RegExp) => text.replace(pattern, (m) => ' '.repeat(m.length));
 
 	// Routes and frequencies. Matched text is blanked so its digits are not counted again below.
-	let rest = withoutListNumbers(record);
+	let rest = blankAll(withoutListNumbers(record), grade);
 	for (const rule of ROUTE_RULES) {
 		const m = firstMatch(rest, rule.note);
 		if (m && !rule.said.test(spoken)) {
@@ -396,5 +401,23 @@ export function checkNote(note: CheckableNote, transcript: string, patient?: Kno
 		});
 	}
 
+
+	// Review cues only. Never reconstruct details from the selected patient's file.
+	const age = /\b(\d{1,2})[ -]*(?:years?[ -]*old|yrs?\b|y\/?o\b)/i.exec(transcript);
+	if (age && !new RegExp('\\b' + age[1] + '[ -]*(?:years?\\b|yrs?\\b|y\\/?o\\b)', 'i').test(record)) {
+		flags.push({kind: 'age_missing', label: 'age', evidence: '', message: 'Check the recorded age against the dictation.'});
+	}
+	const breeds = [/\bcavalier king charles spaniel\b|\bckcs\b/i, /\bdomestic short[ -]?hair\b|\bdsh\b/i,
+		/\bdomestic long[ -]?hair\b|\bdlh\b/i, /\blabrador\b|\blab retriever\b/i, /\bgerman shepherd\b|\bgsd\b/i];
+	if (breeds.some(pattern => pattern.test(transcript) && !pattern.test(record))) {
+		flags.push({kind: 'breed_missing', label: 'breed', evidence: '', message: 'Check the recorded breed against the dictation.'});
+	}
+	const sensitivity = /\bculture\s*(?:and|&|with|\+|\/)\s*(?:sensitiv(?:ity|ities)|susceptibility)\b|\bc\s*&\s*s\b/i;
+	if (sensitivity.test(record) && !sensitivity.test(transcript) && !/\b(?:susceptibility|sensitivities|sensitivity testing)\b/i.test(transcript)) {
+		flags.push({kind: 'test_not_said', label: 'susceptibility', evidence: '', message: 'Check susceptibility testing. Culture alone does not establish that it was requested.'});
+	}
+	if (maskOwnerDetails(record) !== record) {
+		flags.push({kind: 'owner_identifier', label: 'owner details', evidence: '', message: 'Check for identifying owner details before sharing.'});
+	}
 	return flags;
 }

@@ -97,3 +97,19 @@ it('exports a corrected consultation through the actual reader, unsigned and wit
  const altered=await readVetnotesFile(json.replace('Imaging deferred','Imaging accepted'));
  expect(altered).toMatchObject({kind:'record',integrity:{ok:false,reason:'note_changed'}});
 });
+
+it('withholds an invented route from the working record, copy, export and session draft', async () => {
+ const {structureViaCloud}=await import('../services/gemini');
+ vi.mocked(structureViaCloud).mockResolvedValueOnce({subjective:'',objective:'',assessment:'',plan:'Tablet PO',missedCharges:[]});
+ const {speech,click}=setup();
+ await click();
+ speech().onresult({resultIndex:0,results:[{0:{transcript:'Tablet once daily'},isFinal:true}]});
+ await click('Stop');
+ expect(document.querySelector('[data-testid="note-checks"]')?.textContent).toContain('withheld');
+ expect(document.querySelector('#soap-stream-box .prose')?.textContent?.trim()).toBe('Tablet once daily');
+ for(const name of ['Export .vet','Copy Note']) {
+  expect([...document.querySelectorAll('button')].find(b=>b.textContent?.trim()===name)?.disabled).toBe(true);
+ }
+ await new Promise(resolve=>setTimeout(resolve,650));
+ expect(JSON.stringify(sessionStorage)).not.toContain('Tablet PO');
+});

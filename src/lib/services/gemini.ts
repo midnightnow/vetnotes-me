@@ -1,3 +1,5 @@
+import { CLOUD_SCRIBE_OPEN } from '../scribeHold';
+import { redactPII } from '../utils/redactor';
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { auth } from "$lib/firebase";
 import type { SOAPNote } from "$lib/types";
@@ -8,7 +10,7 @@ import { AIVA_SYSTEM_PROMPT, buildSoapPrompt, parseSoapJson, SOAP_PRIMARY_MODEL 
  * falls back to local keyword rules and should say which of these applied.
  */
 export class CloudStructuringUnavailable extends Error {
-    constructor(public reason: "signed_out" | "not_pro" | "not_configured" | "rate_limited" | "failed") {
+    constructor(public reason: "held" | "signed_out" | "not_pro" | "not_configured" | "rate_limited" | "failed") {
         super(reason);
     }
 }
@@ -18,6 +20,7 @@ export class CloudStructuringUnavailable extends Error {
  * calls Vertex with its own service account. No AI key ships in the bundle.
  */
 export async function structureViaCloud(transcript: string): Promise<SOAPNote> {
+    if (!CLOUD_SCRIBE_OPEN) throw new CloudStructuringUnavailable("held");
     const user = auth.currentUser;
     if (!user) throw new CloudStructuringUnavailable("signed_out");
     const token = await user.getIdToken();
@@ -25,7 +28,7 @@ export async function structureViaCloud(transcript: string): Promise<SOAPNote> {
     const res = await fetch("/api/soap/structure", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ transcript })
+        body: JSON.stringify({ transcript: redactPII(transcript) })
     });
     if (res.status === 401) throw new CloudStructuringUnavailable("signed_out");
     if (res.status === 403) throw new CloudStructuringUnavailable("not_pro");
@@ -43,6 +46,7 @@ export const structureNote = structureViaGemini;
  * pasted into Settings (their key, their quota). There is no built-in key.
  */
 export async function structureViaGemini(transcript: string, customApiKey?: string, templatePrompt?: string): Promise<SOAPNote> {
+    if (!CLOUD_SCRIBE_OPEN) throw new CloudStructuringUnavailable("held");
     if (!customApiKey) throw new Error("No Gemini API key provided");
 
     const genAI = new GoogleGenerativeAI(customApiKey);

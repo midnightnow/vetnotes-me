@@ -175,10 +175,10 @@ describe('checkNote: what it leaves alone', () => {
 		expect(checkNote(n, 'meloxicam 0.1 mg per kilo by mouth for 3 days')).toEqual([]);
 	});
 
-	it('raises nothing on a note made of the vet’s own words, for every scripted consult', () => {
+	it('flags only owner privacy when repeating the vet’s words verbatim', () => {
 		for (const c of CONSULTS) {
 			const own = note({ subjective: c.transcript });
-			expect(checkNote(own, c.transcript), c.id).toEqual([]);
+			expect(checkNote(own, c.transcript).map(f => f.kind), c.id).toEqual(c.id.startsWith('C10-') ? ['owner_identifier'] : []);
 		}
 	});
 });
