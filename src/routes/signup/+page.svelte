@@ -3,28 +3,17 @@
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
   import { signUpWithEmail, signInWithGoogle } from '$lib/stores/auth';
+  import { safeRedirectPath } from '$lib/authRedirect';
 
   let name = $state('');
   let email = $state('');
   let password = $state('');
-  let redirectTo = $state('/cpd');
+  let redirectTo = $state('/');
   let isLoading = $state(false);
   let errorMsg = $state('');
 
-  function safeRedirectPath(raw: string | null, fallback = '/cpd'): string {
-    if (!raw) return fallback;
-    try {
-      const decoded = decodeURIComponent(raw).trim();
-      return decoded.startsWith('/') && !decoded.startsWith('//') && !decoded.startsWith('/\\')
-        ? decoded
-        : fallback;
-    } catch {
-      return fallback;
-    }
-  }
-
   onMount(() => {
-    redirectTo = safeRedirectPath($page.url.searchParams.get('redirectTo'));
+    redirectTo = safeRedirectPath($page.url.searchParams.get('redirectTo'), '/');
   });
 
   function parseAuthError(err: any): string {
@@ -92,7 +81,7 @@
         <span class="text-white text-xl font-bold">AV</span>
       </div>
       <h1 class="text-2xl font-bold text-white tracking-tight">Create your aiva.vet notes account</h1>
-      <p class="text-sm text-slate-400 mt-1">Get started with clinical scribe tools & CPD Academy</p>
+      <p class="text-sm text-slate-400 mt-1">Create an individual aiva.vet notes account — no clinic setup required.</p>
     </div>
 
     {#if errorMsg}
