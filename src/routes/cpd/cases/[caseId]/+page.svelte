@@ -348,7 +348,7 @@
             <p><strong>Physical Exam:</strong> {data.publicCase.physical_examination}</p>
           </div>
           <p class="instruction">Review the clinical context and diagnostic images carefully before proceeding to blind analysis.</p>
-          <button class="btn btn-primary" on:click={() => currentStep = 'STEP_2_REASONING'}>Begin Case Analysis</button>
+          <button class="btn btn-primary" onclick={() => currentStep = 'STEP_2_REASONING'}>Begin Case Analysis</button>
         </div>
       {/if}
 
@@ -373,7 +373,7 @@
             <textarea id="pattern" bind:value={differentialNotes} placeholder="Document your structured clinical diagnoses and pattern definitions..."></textarea>
           </div>
 
-          <button class="btn btn-primary" disabled={isLoading} on:click={submitReasoning}>
+          <button class="btn btn-primary" disabled={isLoading} onclick={submitReasoning}>
             {#if isLoading}Locking...{:else}Lock Findings & Proceed{/if}
           </button>
         </div>
@@ -387,7 +387,7 @@
             <p class="instruction">Your reasoning is locked. The system is ready to cross-analyze your inputs with aiva.vet notes AI automated findings.</p>
             <p class="timing-note">⏱ A minimum 2-minute image review period is enforced for assessment integrity.</p>
           </div>
-          <button class="btn btn-reveal" disabled={isLoading} on:click={requestReveal}>
+          <button class="btn btn-reveal" disabled={isLoading} onclick={requestReveal}>
             {#if isLoading}Requesting...{:else}Reveal AI Report & Seeded Errors{/if}
           </button>
         </div>
@@ -435,7 +435,7 @@
             {/each}
           </div>
 
-          <button class="btn btn-primary" disabled={isLoading} on:click={submitComparison}>
+          <button class="btn btn-primary" disabled={isLoading} onclick={submitComparison}>
             {#if isLoading}Submitting...{:else}Confirm Calibration & Proceed{/if}
           </button>
         </div>
@@ -459,7 +459,7 @@
               </div>
             </div>
           {/each}
-          <button class="btn btn-primary" disabled={isLoading} on:click={submitQuiz}>
+          <button class="btn btn-primary" disabled={isLoading} onclick={submitQuiz}>
             {#if isLoading}Grading...{:else}Grade & Finalize Module{/if}
           </button>
         </div>
@@ -513,13 +513,13 @@
                   completion certificate for this case <em>and every other</em> — one purchase,
                   all cases. (Self-directed CPD record, not an accredited award.)
                 </p>
-                <button class="btn btn-primary" disabled={isLoading} on:click={startCpdCheckout}>
+                <button class="btn btn-primary" disabled={isLoading} onclick={startCpdCheckout}>
                   {#if isLoading}Redirecting…{:else}Get the CPD Pass{/if}
                 </button>
                 {#if checkoutError}<p class="cpd-paywall-error">{checkoutError}</p>{/if}
               </div>
             {:else}
-              <button class="btn btn-primary" disabled={isLoading} on:click={claimCertificate}>
+              <button class="btn btn-primary" disabled={isLoading} onclick={claimCertificate}>
                 {#if isLoading}Verifying attempt...{:else}Claim Certificate{/if}
               </button>
             {/if}

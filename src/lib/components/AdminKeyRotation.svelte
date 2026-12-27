@@ -152,7 +152,7 @@
         <div class="key-info-grid">
             <!-- Storage Mode -->
             <div class="info-card">
-                <label>Storage Mode</label>
+                <span class="info-label">Storage Mode</span>
                 <span class="value {getStorageModeColor(storageMode)}">
                     {getStorageModeLabel(storageMode)}
                 </span>
@@ -160,7 +160,7 @@
 
             <!-- Key Status -->
             <div class="info-card">
-                <label>Master Key</label>
+                <span class="info-label">Master Key</span>
                 <span
                     class="value {keyInfo?.exists
                         ? 'text-green-400'
@@ -172,7 +172,7 @@
 
             <!-- Shares -->
             <div class="info-card">
-                <label>Recovery Shares</label>
+                <span class="info-label">Recovery Shares</span>
                 <span class="value text-blue-400">
                     {shareCount}/5 (3 required)
                 </span>
@@ -180,7 +180,7 @@
 
             <!-- Created -->
             <div class="info-card">
-                <label>Created</label>
+                <span class="info-label">Created</span>
                 <span class="value text-white/60">
                     {formatDate(keyInfo?.createdAt)}
                 </span>
@@ -188,7 +188,7 @@
 
             <!-- Last Access -->
             <div class="info-card">
-                <label>Last Accessed</label>
+                <span class="info-label">Last Accessed</span>
                 <span class="value text-white/60">
                     {formatDate(keyInfo?.lastAccessedAt)}
                 </span>
@@ -196,7 +196,7 @@
 
             <!-- Version -->
             <div class="info-card">
-                <label>Key Version</label>
+                <span class="info-label">Key Version</span>
                 <span class="value text-white/60">
                     v{keyInfo?.keyVersion || 0}
                 </span>
@@ -409,7 +409,7 @@
         padding: 0.75rem;
     }
 
-    .info-card label {
+    .info-card .info-label {
         display: block;
         font-size: 0.625rem;
         font-weight: 600;

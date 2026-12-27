@@ -286,13 +286,8 @@
 />
 
 {#if isDraggingFile}
-    <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
-    <div
-        class="fixed inset-0 bg-slate-950/70 border-4 border-dashed border-blue-500 z-[9998] flex items-center justify-center backdrop-blur-sm cursor-pointer"
-        onclick={dismissDropZone}
-        role="button"
-        aria-label="Cancel image drop"
-    >
+    <div class="fixed inset-0 bg-slate-950/70 border-4 border-dashed border-blue-500 z-[9998] flex items-center justify-center backdrop-blur-sm">
+        <button type="button" class="absolute inset-0 cursor-pointer" onclick={dismissDropZone} aria-label="Cancel image drop"></button>
         <div class="text-center pointer-events-none">
             <span class="text-5xl block mb-3 animate-bounce">📎</span>
             <p class="text-white font-bold text-lg">Drop image to share with AIVA</p>

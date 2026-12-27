@@ -674,7 +674,7 @@
                         </div>
                     </div>
                     <button 
-                        on:click={() => importedBannerVisible = false}
+                        aria-label="Dismiss imported study notice" on:click={() => importedBannerVisible = false}
                         class="p-2 hover:bg-sky-200/50 rounded-full transition-colors text-sky-500"
                     >
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
