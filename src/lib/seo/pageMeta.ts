@@ -40,6 +40,21 @@ export const PUBLIC_PAGES: Record<string, PageMeta> = {
 		title: 'Press & Media — aiva.vet notes',
 		description:
 			'Press kit and media resources for aiva.vet notes — the AI-powered veterinary clinical documentation tool. Voice-to-SOAP draft notes that the vet checks.'
+	},
+	'/terms': {
+		title: 'Terms of Service | aiva.vet notes',
+		description:
+			'Terms of Service for aiva.vet notes, operated by AIVA Pty Ltd (ABN 85 693 383 292). Draft SOAP notes for veterinarians, pricing, cancellation, and Australian Consumer Law rights.'
+	},
+	'/privacy': {
+		title: 'Privacy Policy | aiva.vet notes',
+		description:
+			'Privacy Policy for aiva.vet notes, operated by AIVA Pty Ltd (ABN 85 693 383 292). How we handle personal information under the Australian Privacy Act 1988 and Australian Privacy Principles.'
+	},
+	'/refunds': {
+		title: 'Refund & Cancellation Policy | aiva.vet notes',
+		description:
+			'Refund and Cancellation Policy for aiva.vet notes, operated by AIVA Pty Ltd (ABN 85 693 383 292). Free 30-day pilot, monthly cancellation, refund requests, and Australian Consumer Law rights.'
 	}
 };
 

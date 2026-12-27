@@ -75,7 +75,15 @@ describe('page wording', () => {
 describe('wiring', () => {
 	it('lists every public page in the sitemap, and nothing else', () => {
 		const locs = [...sitemapXml().matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-		expect(locs).toEqual([`${SITE_ORIGIN}/`, `${SITE_ORIGIN}/pricing`, `${SITE_ORIGIN}/open`, `${SITE_ORIGIN}/press`]);
+		expect(locs).toEqual([
+			`${SITE_ORIGIN}/`,
+			`${SITE_ORIGIN}/pricing`,
+			`${SITE_ORIGIN}/open`,
+			`${SITE_ORIGIN}/press`,
+			`${SITE_ORIGIN}/terms`,
+			`${SITE_ORIGIN}/privacy`,
+			`${SITE_ORIGIN}/refunds`
+		]);
 	});
 
 	it('names the sitemap in robots.txt', () => {
@@ -93,7 +101,7 @@ describe('wiring', () => {
 	});
 
 	it('renders the text pages on the server', () => {
-		for (const route of ['pricing', 'press', 'open']) {
+		for (const route of ['pricing', 'press', 'open', 'terms', 'privacy', 'refunds']) {
 			expect(read(`src/routes/${route}/+page.ts`), route).toMatch(/export const ssr = true;/);
 		}
 	});

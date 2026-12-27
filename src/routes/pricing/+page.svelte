@@ -267,5 +267,13 @@
     <p class="text-center text-sm text-slate-500 mt-4">
       Questions? Email <a href="mailto:{PILOT_EMAIL}" class="text-blue-600 hover:underline">{PILOT_EMAIL}</a>.
     </p>
+
+    <p class="text-center text-xs text-slate-500 mt-3 space-x-3">
+      <a href="/terms" class="hover:text-slate-800 underline">Terms of Service</a>
+      <span aria-hidden="true">·</span>
+      <a href="/privacy" class="hover:text-slate-800 underline">Privacy Policy</a>
+      <span aria-hidden="true">·</span>
+      <a href="/refunds" class="hover:text-slate-800 underline">Refund Policy</a>
+    </p>
   </div>
 </div>
