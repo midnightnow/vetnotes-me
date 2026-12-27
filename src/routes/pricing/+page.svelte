@@ -26,6 +26,9 @@
   // vetsorcery.com; we link rather than mirror them.
   let proBusy = $state(false);
   let proError = $state('');
+  let hasBillingPortal = $state(false);
+  let portalBusy = $state(false);
+  let portalError = $state('');
 
   // Stripe sends the vet back here with ?pro_paid=1 or ?pro_cancelled=1. Checkout
   // has no guard against a second subscription, so on that return the page says
@@ -39,7 +42,45 @@
     paid = q.get('pro_paid') === '1';
     cancelled = q.get('pro_cancelled') === '1';
     if (paid || cancelled) window.history.replaceState(window.history.state, '', window.location.pathname);
+
+    fetch('/api/pro/status')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.hasBillingPortal) hasBillingPortal = true;
+      })
+      .catch(() => {});
   });
+
+  async function openBillingPortal() {
+    portalBusy = true;
+    portalError = '';
+    try {
+      const res = await fetch('/api/pro/portal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ return_path: '/pricing' })
+      });
+
+      if (res.status === 401) {
+        window.location.href = '/login?redirectTo=%2Fpricing';
+        return;
+      }
+
+      const data = await res.json().catch(() => ({}));
+      if (data?.url) {
+        window.location.href = data.url;
+        return;
+      }
+      portalError =
+        typeof data?.error === 'string' && data.error
+          ? data.error
+          : 'Could not open billing portal. Please try again.';
+    } catch {
+      portalError = 'Could not reach the billing portal. Please check your connection and try again.';
+    } finally {
+      portalBusy = false;
+    }
+  }
 
   async function startProCheckout() {
     proBusy = true;
@@ -264,8 +305,34 @@
       Google under your own key and Google's terms for that key.
     </p>
 
+    {#if hasBillingPortal}
+      <div class="max-w-2xl mx-auto mt-10 rounded-xl border border-slate-200 bg-white px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-sm text-slate-700 text-center sm:text-left">
+          <p class="font-semibold text-slate-900">Already subscribed to aiva.vet notes Pro?</p>
+          <p class="text-slate-600">Cancel any time, update your card, or download GST receipts in the Stripe billing portal.</p>
+        </div>
+        <button
+          type="button"
+          onclick={openBillingPortal}
+          disabled={portalBusy}
+          class="shrink-0 px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 text-slate-800 hover:bg-slate-100 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          {portalBusy ? 'Opening portal…' : 'Manage or cancel subscription'}
+        </button>
+      </div>
+      {#if portalError}
+        <p role="alert" class="text-center text-sm text-red-600 mt-2 max-w-2xl mx-auto">{portalError}</p>
+      {/if}
+    {/if}
+
     <p class="text-center text-sm text-slate-500 mt-4">
       Questions? Email <a href="mailto:{PILOT_EMAIL}" class="text-blue-600 hover:underline">{PILOT_EMAIL}</a>.
     </p>
+
+    <nav aria-label="Legal" class="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-500">
+      <a href="/terms" class="hover:text-slate-800 hover:underline">Terms of Service</a>
+      <a href="/privacy" class="hover:text-slate-800 hover:underline">Privacy Policy</a>
+      <a href="/refunds" class="hover:text-slate-800 hover:underline">Refund Policy</a>
+    </nav>
   </div>
 </div>

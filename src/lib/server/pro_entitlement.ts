@@ -144,3 +144,21 @@ export async function revokeProEntitlement(userId: string, reason: string): Prom
 		.doc(userId)
 		.set(proRevokeFields(reason), { merge: true });
 }
+
+/**
+ * Look up the Stripe customer ID recorded for a direct aiva.vet notes Pro
+ * subscription, if any. Manual 30-day pilots and clinic-bundled VetSorcery
+ * plans have no direct Stripe customer here and return null.
+ */
+export async function getProBillingCustomerId(userId: string): Promise<string | null> {
+	if (!userId) return null;
+	try {
+		const snap = await adminDb.collection(COLLECTION).doc(userId).get();
+		if (!snap.exists) return null;
+		const customerId = snap.data()?.stripe_customer_id;
+		return typeof customerId === 'string' && customerId.startsWith('cus_') ? customerId : null;
+	} catch (err) {
+		console.error('[Pro] customer lookup failed', err);
+		return null;
+	}
+}

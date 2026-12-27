@@ -14,10 +14,13 @@
  */
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { hasProEntitlement } from '$lib/server/pro_entitlement';
+import { getProBillingCustomerId, hasProEntitlement } from '$lib/server/pro_entitlement';
 
 export const GET: RequestHandler = async ({ locals }) => {
-	if (!locals.user) return json({ pro: false, authenticated: false });
-	const pro = await hasProEntitlement(locals.user.uid);
-	return json({ pro, authenticated: true });
+	if (!locals.user) return json({ pro: false, authenticated: false, hasBillingPortal: false });
+	const [pro, customerId] = await Promise.all([
+		hasProEntitlement(locals.user.uid),
+		getProBillingCustomerId(locals.user.uid)
+	]);
+	return json({ pro, authenticated: true, hasBillingPortal: Boolean(customerId) });
 };
