@@ -99,11 +99,18 @@ lawyer has read them. **Do not deploy them until the owner and a lawyer have rev
 Each page's source starts with a note listing the facts used and the points still undecided
 (`TODO(owner)` / `TODO(lawyer)`).
 
-Checkout refuses to start unless the buyer ticks "I agree to the Terms and Refund Policy". The
+The owner gate in `src/lib/billing/availability.ts` stays closed until explicit launch approval.
+With `SUBSCRIBE_OPEN = false`, the pricing page offers a manual pilot and authenticated checkout
+returns 503 `pilot_only` before contacting Stripe. Existing subscribers retain portal access.
+Use isolated test-mode accounts and synthetic consults for acceptance. Verify sign-in, duplicate
+prevention, entitlement expiry, cancellation, return visits and portal behaviour before activation.
+A success redirect alone proves neither payment nor access.
+
+Once enabled, checkout refuses to start unless the buyer ticks "I agree to the Terms and Refund Policy". The
 route records `terms_version` and `terms_accepted_at` (server time) in the Stripe session and
 subscription metadata and in `vetnotes_pro_billing/{uid}`. When the reviewed wording goes in,
 change `TERMS_VERSION` in `src/lib/constants/legal.ts` so the record shows which text each vet
-agreed to. VetNotes Basic is sold through a Stripe Payment Link and has no agreement step.
+agreed to.
 
 ### One Stripe customer per vet
 
