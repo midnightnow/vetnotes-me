@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { consultMic } from "$lib/consultMic";
+  const mic = consultMic();
   import { onMount, onDestroy } from "svelte";
   import WhisperWorker from "$lib/workers/whisper.worker?worker";
   import { structureNote } from "$lib/services/gemini";
@@ -50,6 +52,7 @@
       } else if (workerStatus === "complete") {
         transcript += (transcript ? " " : "") + text;
       } else if (workerStatus === "error") {
+        stopRecording();
         status = "error";
         errorMessage = error || "Worker error";
       }
@@ -87,12 +90,16 @@
 
   async function startRecording() {
     try {
+      const stream = await mic.start(false);
+      if (!stream) return;
+      errorMessage = "";
       if (!audioContext) {
         audioContext = new AudioContext({ sampleRate: 16000 });
         await audioContext.audioWorklet.addModule("/audio-processor.js");
       }
       if (audioContext.state === "suspended") await audioContext.resume();
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+      if (!stream.active) { mic.stop(); return; }
       const source = audioContext.createMediaStreamSource(stream);
       workletNode = new AudioWorkletNode(audioContext, "audio-processor");
       workletNode.port.onmessage = (e) => {
@@ -104,11 +111,14 @@
       status = "recording";
     } catch (err) {
       status = "error";
+      mic.stop();
       errorMessage = "Microphone access denied";
     }
   }
 
   function stopRecording() {
+    mic.stop();
+    workletNode?.disconnect();
     isRecording = false;
     status = "ready";
     if (audioContext) audioContext.suspend();
@@ -174,6 +184,7 @@
 
   onMount(() => initWorker());
   onDestroy(() => {
+    mic.destroy();
     if (worker) worker.terminate();
     if (audioContext) audioContext.close();
   });

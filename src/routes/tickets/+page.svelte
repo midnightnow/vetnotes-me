@@ -423,8 +423,8 @@
             <!-- Form -->
             <form on:submit|preventDefault={handleCreateTicket} class="px-6 py-5 space-y-4">
                 <div>
-                    <label class="block text-xs font-medium text-white/50 mb-1">Title *</label>
-                    <input
+                    <label for="ticket-title" class="block text-xs font-medium text-white/50 mb-1">Title *</label>
+                    <input id="ticket-title"
                         type="text"
                         bind:value={newTitle}
                         placeholder="Brief summary of the issue"
@@ -434,8 +434,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-white/50 mb-1">Description *</label>
-                    <textarea
+                    <label for="ticket-description" class="block text-xs font-medium text-white/50 mb-1">Description *</label>
+                    <textarea id="ticket-description"
                         bind:value={newDescription}
                         placeholder="Describe the issue — steps to reproduce, what you expected, etc."
                         required
@@ -445,8 +445,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-white/50 mb-1">Category</label>
-                    <select
+                    <label for="ticket-category" class="block text-xs font-medium text-white/50 mb-1">Category</label>
+                    <select id="ticket-category"
                         bind:value={newCategory}
                         class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
                     >

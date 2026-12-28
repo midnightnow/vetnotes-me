@@ -40,6 +40,18 @@ export const PUBLIC_PAGES: Record<string, PageMeta> = {
 		title: 'Press & Media — aiva.vet notes',
 		description:
 			'Press kit and media resources for aiva.vet notes — the AI-powered veterinary clinical documentation tool. Voice-to-SOAP draft notes that the vet checks.'
+	},
+	'/terms': {
+		title: 'Terms | aiva.vet notes',
+		description: 'Terms for an aiva.vet notes Pro subscription.'
+	},
+	'/privacy': {
+		title: 'Privacy | aiva.vet notes',
+		description: 'What information aiva.vet notes handles and where it goes.'
+	},
+	'/refunds': {
+		title: 'Refund Policy | aiva.vet notes',
+		description: 'How cancelling and refunds work for aiva.vet notes Pro.'
 	}
 };
 

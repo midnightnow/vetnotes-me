@@ -231,10 +231,10 @@
                 class="space-y-8 max-h-[60vh] overflow-y-auto pr-4 custom-scrollbar"
             >
                 {#each currentConfig as field}
-                    <div class="space-y-4">
-                        <label
+                    <fieldset class="space-y-4">
+                        <legend
                             class="text-[10px] font-bold text-white/30 uppercase tracking-[0.2em]"
-                            >{field.label}</label
+                            >{field.label}</legend
                         >
                         <div class="flex flex-wrap gap-2">
                             {#each field.options as option}
@@ -252,15 +252,15 @@
                                 </button>
                             {/each}
                         </div>
-                    </div>
+                    </fieldset>
                 {/each}
 
                 <div class="space-y-4 pt-4 border-t border-white/5">
-                    <label
+                    <label for="axis-observations"
                         class="text-[10px] font-bold text-white/30 uppercase tracking-[0.2em]"
                         >Clinical Observations</label
                     >
-                    <textarea
+                    <textarea id="axis-observations"
                         bind:value={data["notes"]}
                         class="w-full bg-black/20 border-2 border-white/5 rounded-[1.5rem] p-6 text-white text-sm focus:outline-none focus:border-blue-500/50 outline-none h-32 resize-none placeholder-white/10"
                         placeholder="Type any additional context here..."

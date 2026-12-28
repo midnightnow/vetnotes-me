@@ -1,28 +1,24 @@
 <script lang="ts">
   import type { VetClinicalData } from '$lib/types/vet-format';
   import type { PageData } from './$types';
-  import { onMount } from 'svelte';
   import { db } from '$lib/firebase';
   import { doc, onSnapshot } from 'firebase/firestore';
 
   let { data }: { data: PageData } = $props();
 
-  // Make patientContext a reactive state variable in Svelte 5.
-  // Null when no clinical note exists yet (pending pre-visit state).
-  let patientContext = $state<VetClinicalData | null>(data.patientContext);
-  let pending = $state<boolean>(data.pending);
+  // A reused route must never display another patient's snapshot.
+  let live = $state<{ path: string; slug: string; record: VetClinicalData } | null>(null);
+  const current = $derived(live && live.path === data.activePath && live.slug === data.slug ? live.record : null);
+  const patientContext = $derived(current ?? data.patientContext);
+  const pending = $derived(!current && data.pending);
 
-  // Keep state in sync with SSR page data loads
   $effect(() => {
-    patientContext = data.patientContext;
-    pending = data.pending;
-  });
-
-  onMount(() => {
-    const path = data.activePath;
+    const { activePath: path, slug } = data;
+    live = null;
     if (!path) return;
-
+    let subscribed = true;
     const unsubscribe = onSnapshot(doc(db, path), (noteSnap) => {
+      if (!subscribed) return;
       if (noteSnap.exists()) {
         const note = noteSnap.data() as Record<string, any>;
 
@@ -41,7 +37,7 @@
           charges.push(...note.billing.lineItems.map((item: any) => item.description || item.code).filter(Boolean));
         }
 
-        patientContext = {
+        const record: VetClinicalData = {
           metadata: {
             version: note?.version || '0.46.0',
             timestamp: note?.metadata?.created_at
@@ -51,7 +47,7 @@
             clientApp: 'VetNotes Web',
           },
           patient: {
-            id: patient.patientId || patient.id || data.slug,
+            id: patient.patientId || patient.id || slug,
             name: patient.name || 'Patient',
             species: (patient.species || 'Canine').charAt(0).toUpperCase() + (patient.species || 'Canine').slice(1),
             breed: patient.breed || 'Unknown',
@@ -64,9 +60,10 @@
           },
           charges,
         };
-        pending = false;
-      }
+        live = { path, slug, record };
+      } else live = null;
     }, (err) => {
+      if (subscribed) live = null;
       // Unauthenticated / cross-tenant reads are denied by Firestore rules.
       // Don't let the listener throw uncaught — just remain in the pending
       // pre-visit state (the record simply isn't visible to this viewer).
@@ -74,6 +71,7 @@
     });
 
     return () => {
+      subscribed = false;
       unsubscribe();
     };
   });
