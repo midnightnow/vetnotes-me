@@ -51,4 +51,23 @@ describe('GET /api/pro/status', () => {
 		h.db = fakeFirestore({ 'vetnotes_pro_entitlements/u1': { active: false, stripe_customer_id: 'cus_1' } });
 		expect(await call({ uid: 'u1' })).toEqual({ pro: false, authenticated: true, manageable: false });
 	});
+
+	it('returns 503 when pro is true but billing state cannot be read (never misclassifies as included)', async () => {
+		const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+		try {
+			h.claims = { plan: 'professional' };
+			h.db = {
+				collection: () => ({
+					doc: () => ({
+						get: async () => { throw new Error('firestore unavailable'); }
+					})
+				})
+			};
+			const res = await (GET as any)({ locals: { user: { uid: 'u1' } } });
+			expect(res.status).toBe(503);
+			expect(await res.json()).toEqual({ error: 'status_unavailable' });
+		} finally {
+			errSpy.mockRestore();
+		}
+	});
 });

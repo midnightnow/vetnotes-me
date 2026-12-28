@@ -44,6 +44,7 @@
   let cancelledFlag = $state(false);
   let recheckAttempts = $state(0);
   let recheckTimer: ReturnType<typeof setTimeout> | undefined;
+  let disposed = false;
 
   const proView = $derived(
     proPageView({
@@ -58,9 +59,12 @@
   // Ask the server; while a payment is still being confirmed, ask again shortly.
   async function refreshProStatus() {
     clearTimeout(recheckTimer);
-    proStatus = await fetchProStatus();
+    const next = await fetchProStatus();
+    if (disposed) return;
+    proStatus = next;
     if (proView.shouldRecheck) {
       recheckTimer = setTimeout(() => {
+        if (disposed) return;
         recheckAttempts += 1;
         refreshProStatus();
       }, RECHECK_INTERVAL_MS);
@@ -73,6 +77,7 @@
   }
 
   onMount(() => {
+    disposed = false;
     const query = new URLSearchParams(window.location.search);
     paidFlag = query.get('pro_paid') === '1';
     cancelledFlag = query.get('pro_cancelled') === '1';
@@ -83,7 +88,10 @@
       window.history.replaceState(window.history.state, '', clean);
     }
     refreshProStatus();
-    return () => clearTimeout(recheckTimer);
+    return () => {
+      disposed = true;
+      clearTimeout(recheckTimer);
+    };
   });
 
   // The server says this vet already has a Pro subscription (it asked Stripe),

@@ -31,6 +31,9 @@ export const GET: RequestHandler = async ({ locals }) => {
 			return null;
 		})
 	]);
+	if (pro && billing === null) {
+		return json({ error: 'status_unavailable' }, { status: 503 });
+	}
 	/* `manageable`: this vet has their own VetNotes Pro subscription and a Stripe
 	   customer on file, so "Manage subscription" (`api/pro/portal`) will work.
 	   False for a vet who is Pro through a paid VetSorcery plan: that plan is not

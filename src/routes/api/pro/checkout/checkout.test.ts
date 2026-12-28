@@ -89,6 +89,7 @@ describe('POST /api/pro/checkout — one customer, one subscription', () => {
 	it('blocks direct checkout before any Stripe call while pilot-only', async () => {
 		gate.open = false;
 		const stripe = emptyStripe();
+		vi.stubGlobal('fetch', stripe.fetchImpl);
 		const result = await call({ user: VET });
 		expect(result.status).toBe(503);
 		expect(await result.json()).toMatchObject({ code: 'pilot_only' });
