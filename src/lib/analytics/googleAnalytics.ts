@@ -30,7 +30,11 @@ declare global {
 let initialised = false;
 
 /** True when a measurement id is configured and a real visitor is on a production host (analyticsHost.ts). */
+// Loading the tag on a public page also exposes later SPA navigations. Keep
+// it off across the preview until public and clinical contexts are isolated.
+const ANALYTICS_APPROVED: boolean = false;
 export function gaEnabled(): boolean {
+	if (!ANALYTICS_APPROVED) return false;
 	return typeof window !== 'undefined' && MEASUREMENT_ID !== '' && shouldLoadAnalyticsInBrowser();
 }
 

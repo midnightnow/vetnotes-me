@@ -8,7 +8,7 @@
         type SOAPNote,
         pushToPIMS,
     } from "$lib/services/aiva";
-    import { structureViaCloud, structureViaGemini, CloudStructuringUnavailable } from "$lib/services/gemini";
+    import { structureViaCloud, CloudStructuringUnavailable } from "$lib/services/gemini";
     import { consultDraft } from "$lib/vetRecord/consultDraft";
     import { noteForRecord } from "$lib/soapPrompt";
     import { asCheckable, checkNote, type NoteFlag } from "$lib/noteCheck";
@@ -55,7 +55,7 @@
     let recognition: any = null;
     let interimTranscript = "";
     let showSettings = false;
-    let aivaApiKey = "";
+
 
     let mediaRecorder: MediaRecorder | null = null;
     let audioChunks: Blob[] = [];
@@ -65,10 +65,11 @@
     let noteFlags: NoteFlag[] = [];
     /** The dictation the current AI draft was made from; empty when there is no AI draft to check. */
     let checkedDictation = "";
+    let withheld: NoteFlag[] = [];
     /** Goes up when the workspace is cleared, so a draft still on its way is dropped. */
     let draftGeneration = 0;
     // Checked again when the selected patient changes, with no new AI call.
-    $: noteFlags = soapNote && checkedDictation
+    $: noteFlags = withheld.length ? withheld : soapNote && checkedDictation
         ? checkNote(asCheckable(soapNote), checkedDictation, patientOnRecord($selectedPatient))
         : [];
 
@@ -98,7 +99,7 @@
         if (draftTimer) clearTimeout(draftTimer);
         draftTimer = setTimeout(() => saveDraft(raw, structured, selectedTemplate), 600);
     }
-    $: persistDraft(rawTranscript, transcript);
+    $: persistDraft(rawTranscript, noteFlags.length ? "" : transcript);
 
     function restoreDraft() {
         purgeLegacyDraft(); // remove any unredacted draft a prior build left in localStorage
@@ -167,11 +168,6 @@
                 }
             }
         }
-        if (typeof window !== "undefined") {
-            const storedKey = localStorage.getItem("aiva_api_key");
-            if (storedKey) aivaApiKey = storedKey;
-        }
-
         if (
             "webkitSpeechRecognition" in window ||
             "SpeechRecognition" in window
@@ -347,20 +343,24 @@
             const said = rawTranscript;
             const generation = draftGeneration;
             const redactedTranscript = redactPII(said);
+            withheld = [];
             checkedDictation = "";
             let draft: SOAPNote;
             let draftStatus: string;
             let aiDraft = false;
             try {
-                if (aivaApiKey) {
-                    draft = await structureViaGemini(redactedTranscript, aivaApiKey);
-                    draftStatus = "Structured with your Gemini key";
-                } else {
-                    draft = await structureViaCloud(redactedTranscript);
-                    draftStatus = "Structured via Cloud AI";
-                }
+                draft = await structureViaCloud(redactedTranscript);
+                draftStatus = "Structured via Cloud AI";
                 aiDraft = true;
             } catch (e) {
+                if (e instanceof CloudStructuringUnavailable && e.reason === "held") {
+                    if (generation !== draftGeneration) return;
+                    soapNote = null;
+                    transcript = said;
+                    keyInsights = 0;
+                    status = "Cloud scribe paused. Review and edit your dictation manually.";
+                    return;
+                }
                 if (keywordRulesApply(e)) {
                     // Free tier (signed out / no pilot or plan): keyword rules, and say why.
                     draft = await structureToSOAP(redactedTranscript, false);
@@ -374,6 +374,18 @@
             }
             // Cleared while the draft was on its way: drop it, do not bring the old consult back.
             if (generation !== draftGeneration) return;
+            // A rejected generation never enters session storage, export, copy or PIMS.
+            // Keep only the original dictation for manual correction.
+            if (aiDraft) {
+                withheld = checkNote(asCheckable(draft), said, patientOnRecord($selectedPatient));
+                if (withheld.length) {
+                    soapNote = null;
+                    transcript = said;
+                    keyInsights = 0;
+                    status = "AI draft withheld. Review the original dictation.";
+                    return;
+                }
+            }
             soapNote = draft;
             status = draftStatus;
             // AI drafts only: checked against the vet's own words and the patient picked.
@@ -420,12 +432,13 @@
     }
 
     function copyToClipboard() {
+        if (noteFlags.length) return;
         navigator.clipboard.writeText(transcript);
         status = "Copied to Clipboard";
     }
 
     async function exportToVet() {
-        if (!transcript.trim() || isProcessing || isRecording) return;
+        if (noteFlags.length || !transcript.trim() || isProcessing || isRecording) return;
         const patient = $selectedPatient;
         if (!window.confirm(`Export this unsigned draft for ${patient?.name || 'an unidentified patient'}? Check the patient and displayed text first. This file is not a clinical signature.`)) return;
         try {
@@ -448,7 +461,7 @@
     }
 
     async function handlePushToPIMS() {
-        if (!soapNote) return;
+        if (noteFlags.length || !soapNote) return;
         if (!$isAuthenticated) {
             status = "Sign in to send this note to VetSorcery";
             return;
@@ -480,6 +493,7 @@
         transcript = "";
         rawTranscript = "";
         soapNote = null;
+        withheld = [];
         checkedDictation = "";
         draftGeneration++;
         keyInsights = 0;
@@ -504,6 +518,7 @@
         // A stale SOAP draft must not overwrite, export or sync a corrected dictation.
         draftGeneration++;
         soapNote = null;
+        withheld = [];
         checkedDictation = "";
         keyInsights = 0;
         rawTranscript = text;
@@ -621,20 +636,11 @@
                 </div>
                 <p class="text-xs text-white/40 font-semibold mb-2">AI</p>
                 <p class="text-xs text-white/40 mb-6 leading-relaxed">
-                    Cloud SOAP structuring is included with aiva.vet notes Pro — there is nothing to set up here.
-                    If you'd rather run AI usage through your own Google AI account, paste a
-                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-blue-400 underline">Gemini API key</a>
-                    below and it will be used instead of ours.
+                    Cloud note generation and personal keys are paused. Use synthetic dictation only.
+                    Browser speech services may process audio before text redaction.
                 </p>
-                <div class="space-y-4">
-                    <div>
-                        <label for="gemini-key-input" class="block text-xs text-gray-500 font-semibold mb-2">Your Gemini API key (optional)</label>
-                        <!-- svelte-ignore a11y-autofocus -->
-                        <input id="gemini-key-input" type="password" autofocus bind:value={aivaApiKey} placeholder="Optional — leave empty to use our cloud AI (Pro)" class="w-full bg-black/50 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-500"/>
-                    </div>
-                </div>
                 <div class="mt-8 flex justify-end">
-                    <button class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2 rounded-lg font-semibold transition-colors" on:click={() => { localStorage.setItem("aiva_api_key", aivaApiKey); showSettings = false; }}>Save</button>
+                    <button class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2 rounded-lg font-semibold transition-colors" on:click={() => { showSettings = false; }}>Save</button>
                 </div>
             </div>
         </div>
@@ -724,11 +730,11 @@
                         {/if}
                     </div>
 
-                    <button on:click={exportToVet} disabled={!transcript.trim() || isRecording || isProcessing} class="px-3 py-1.5 text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-all disabled:opacity-40">Export .vet</button>
-                    <button on:click={copyToClipboard} disabled={!transcript} class="px-3 py-1.5 text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-all disabled:opacity-40">Copy Note</button>
+                    <button on:click={exportToVet} disabled={noteFlags.length > 0 || !transcript.trim() || isRecording || isProcessing} class="px-3 py-1.5 text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-all disabled:opacity-40">Export .vet</button>
+                    <button on:click={copyToClipboard} disabled={noteFlags.length > 0 || !transcript} class="px-3 py-1.5 text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-all disabled:opacity-40">Copy Note</button>
                     <button
                         on:click={handlePushToPIMS}
-                        disabled={!soapNote || !transcript || isPushing || !$isAuthenticated}
+                        disabled={noteFlags.length > 0 || !soapNote || !transcript || isPushing || !$isAuthenticated}
                         title={!$isAuthenticated ? 'Sign in to send this note to VetSorcery' : 'Saves this note to your VetSorcery account. It does not write to ezyVet or any other system.'}
                         class="px-3 py-1.5 text-xs font-semibold {isPushing ? 'bg-blue-800' : !$isAuthenticated ? 'bg-gray-700 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-500'} rounded-xl transition-all shadow-lg disabled:opacity-40"
                     >
@@ -787,7 +793,7 @@
                         {#if noteFlags.length}
                             <div class="mx-6 mb-6 rounded-xl border border-red-300 bg-red-50 p-4 text-red-950" data-testid="note-checks">
                                 <p class="text-sm font-semibold">Check before you use this note</p>
-                                <p class="text-xs mb-2">These are in the draft but do not match what you said. The note has not been changed.</p>
+                                <p class="text-xs mb-2">{withheld.length ? "AI draft withheld. Only your original dictation is shown." : "Check the patient and dictation before use."}</p>
                                 <ul class="list-disc pl-5 text-sm space-y-1">
                                     {#each noteFlags as flag}
                                         <li>{#if flag.section}<span class="font-semibold">{flag.section}:</span> {/if}{flag.message}</li>

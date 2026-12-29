@@ -1,12 +1,14 @@
 import { defineConfig } from 'vitest/config';
 import { sveltekit } from '@sveltejs/kit/vite';
 
-/* Live checks that call real services and cost money. Never matched by `npm test`
-   (vitest.config.ts includes src/** only). Run with `npm run eval:scribe`. */
+// Do not load a test runner or any cloud clients without a local input.
+if (!process.env.SCRIBE_EVAL_RESCORE) {
+	throw new Error('Paid scribe evaluation disabled. Set SCRIBE_EVAL_RESCORE to a saved results.json.');
+}
 export default defineConfig({
 	plugins: [sveltekit()],
 	test: {
-		include: ['evals/**/*.eval.ts'],
+		include: ['evals/scribe-truth.eval.ts'],
 		environment: 'node',
 		testTimeout: 60 * 60 * 1000,
 		fileParallelism: false,

@@ -64,12 +64,16 @@ export interface StructureResult {
 	model: string;
 }
 
+import { CLOUD_SCRIBE_OPEN } from '../scribeHold';
+
 /** Structure a (PII-redacted) transcript. `fetchImpl` is injectable for tests. */
 export async function structureTranscript(
 	transcript: string,
 	fetchImpl: typeof fetch = fetch,
 	getToken: () => Promise<string> = accessToken
 ): Promise<StructureResult> {
+	// The offline unit harness supplies BOTH doubles. Never discover credentials on hold.
+	if (!CLOUD_SCRIBE_OPEN && (fetchImpl === fetch || getToken === accessToken)) throw new Error('Cloud scribe paused for review');
 	const token = await getToken();
 	const body = JSON.stringify({
 		contents: [{ role: 'user', parts: [{ text: buildSoapPrompt(transcript) }] }],

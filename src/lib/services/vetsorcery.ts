@@ -206,8 +206,10 @@ export async function syncSOAPToVetSorcery(
     // Resolve clinic context
     const clinic = await resolveClinicContext();
     if (!clinic || !clinic.clinicId) {
-        // Fallback: write to user's personal collection if no clinic
-        return await syncToPersonalRecords(note, user.uid, options);
+        return {
+            success: false,
+            message: 'No VetSorcery clinic is linked to this account. Use Copy Note or Export .vet to save your draft.'
+        };
     }
 
     try {
@@ -289,61 +291,16 @@ export async function syncSOAPToVetSorcery(
     } catch (error: any) {
         console.error('VetSorcery sync failed:', error);
 
-        // If permission denied, try personal records as fallback
         if (error.code === 'permission-denied') {
-            return await syncToPersonalRecords(note, user.uid, options);
+            return {
+                success: false,
+                message: 'VetSorcery clinic access is required to send notes. Use Copy Note or Export .vet to save your draft.'
+            };
         }
 
         return {
             success: false,
             message: `Sync failed: ${error.message || 'Unknown error'}`
-        };
-    }
-}
-
-/**
- * Fallback: sync to user's personal records if no clinic access.
- * These can be claimed by a clinic later during onboarding.
- */
-async function syncToPersonalRecords(
-    note: SOAPNote,
-    uid: string,
-    options: {
-        patientId?: string;
-        patientName?: string;
-        species?: string;
-        template?: string;
-        rawTranscript?: string;
-    }
-): Promise<SyncResult> {
-    try {
-        const recordRef = await addDoc(
-            collection(db, 'users', uid, 'soap_notes'),
-            {
-                subjective: note.subjective,
-                objective: note.objective,
-                assessment: note.assessment,
-                plan: note.plan,
-                missedCharges: note.missedCharges || [],
-                patientName: options.patientName || 'Unknown',
-                species: options.species || 'canine',
-                source: 'vetnotes',
-                template: options.template || 'general',
-                rawTranscript: options.rawTranscript || null,
-                createdAt: serverTimestamp(),
-                status: 'draft'
-            }
-        );
-
-        return {
-            success: true,
-            message: '✅ Saved to your personal records. Link a clinic in VetSorcery to enable full sync.',
-            recordId: recordRef.id
-        };
-    } catch (error: any) {
-        return {
-            success: false,
-            message: `Save failed: ${error.message || 'Unknown error'}`
         };
     }
 }

@@ -15,6 +15,7 @@ import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { hasProEntitlement } from '$lib/server/pro_entitlement';
 import { structureTranscript, VertexNotConfiguredError } from '$lib/server/soap_structurer';
+import { CLOUD_SCRIBE_OPEN } from '$lib/scribeHold';
 import { MAX_TRANSCRIPT_CHARS } from '$lib/soapPrompt';
 
 /* Per-instance limiter: bounds a runaway client, not a determined abuser (Cloud
@@ -39,6 +40,7 @@ function overLimit(uid: string, now = Date.now()): boolean {
 export const POST: RequestHandler = async ({ request, locals }) => {
 	if (!locals.user) throw error(401, 'Unauthorized');
 
+	if (!CLOUD_SCRIBE_OPEN) return json({ success: false, error: 'Cloud scribe paused for review' }, { status: 503 });
 	const body = await request.json().catch(() => null);
 	const rawTranscript =
 		body && typeof body === 'object' ? (body as Record<string, unknown>).transcript : undefined;

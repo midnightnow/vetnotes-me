@@ -48,8 +48,15 @@
         {signingIn ? 'Signing in...' : 'Sign in with Google'}
       </button>
 
+      <p class="text-xs text-white/60">
+        Sign in or create an account with email:
+        <a href="/login" class="text-blue-400 font-semibold hover:underline">Sign in</a>
+        &middot;
+        <a href="/signup" class="text-blue-400 font-semibold hover:underline">Create account</a>
+      </p>
+
       <p class="text-[10px] text-white/20 uppercase tracking-widest">
-        Free &bull; Open Source &bull; Your Data Stays Local
+        Review drafts before saving or exporting
       </p>
     </div>
   </div>

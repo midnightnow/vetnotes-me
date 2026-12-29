@@ -17,8 +17,7 @@
    *     (`src/lib/server/pro_entitlement.ts`, `pro_billing.ts`).
    *   - Speech-to-text, redaction, cloud and local structuring, Firestore:
    *     README.md, "How your data is handled (accurately)".
-   *   - Unfinished drafts in the tab's sessionStorage, cleared when the tab
-   *     closes (`src/lib/utils/draftStorage.ts`).
+   *   - Unfinished drafts in the tab's sessionStorage, potentially restored by the browser (`src/lib/utils/draftStorage.ts`).
    *   - Google Analytics on this site (`src/lib/analytics/`).
    *   - Support tickets stored with the sender's email
    *     (`src/routes/tickets/+page.svelte`).
@@ -74,24 +73,20 @@
       aiva.vet notes cannot remove anything from the audio before that happens.
     </li>
     <li>
-      <strong>Redaction</strong> runs in your browser on the transcript text. It scrubs client names,
-      phone numbers and addresses before the text is sent for cloud structuring. It is automatic and
-      may not catch everything. Names are not masked reliably by pattern matching alone — review every
-      draft before saving or sharing.
+      <strong>Before cloud submission</strong>, review your transcript and remove identifying information.
+      Automated redaction attempts to remove personal details from text but may not catch everything.
+      Names are not masked reliably. Check locations and contact details too. It cannot protect audio already sent to a speech provider.
     </li>
     <li>
-      <strong>Cloud structuring</strong> (paid plans) sends the redacted transcript to the aiva.vet notes
-      server, which sends it to Google Vertex AI (Gemini) to draft the note.
-      If you choose your own Gemini key in the editor, your browser stores that key locally
-      and sends the redacted transcript directly to Gemini.
+      <strong>Cloud note generation is paused in this version.</strong> The server integration uses
+      Google Vertex AI’s global endpoint. The personal-key integration would send text directly to
+      Gemini. Neither path is available for consultations here. You can edit your own words manually.
+      Older versions may have saved a personal API key in browser storage. This editor no longer
+      reads or saves those keys. Remove old keys from shared devices and revoke them with the provider.
     </li>
     <li>
-      <strong>Local structuring</strong> (when cloud structuring is unavailable)
-      happens in your browser.
-    </li>
-    <li>
-      <strong>Unfinished drafts</strong> are kept in your browser tab so a reload does not lose them.
-      They are cleared when you close the tab.
+      <strong>Unfinished drafts</strong> may survive reloading or restoring a browser tab.
+      Clear the draft before leaving a shared device. Closing the tab alone may leave a recoverable copy.
     </li>
     <li>
       <strong>Signed-in data</strong>, such as notes you sync, CPD records and your subscription
@@ -100,7 +95,12 @@
   </ul>
 
   <h2>Analytics</h2>
-  <p>This site uses Google Analytics to count page views.</p>
+  <p>Google Analytics is paused throughout this Notes preview, including consultation and record pages.</p>
+
+  <h2>Processing locations and retention</h2>
+  <p>Providers may process information outside Australia. The countries and retention periods for
+    speech, transcripts, recordings, synced records, support tickets, logs and backups are still being
+    confirmed. Use synthetic consultations only in this preview.</p>
 
   <h2>Support</h2>
   <p>
@@ -109,7 +109,7 @@
 
   <h2>Questions and requests</h2>
   <p>
-    To ask what information we hold about you, or to ask us to correct or delete it, email
+    To ask what information we hold about you, request correction or deletion, or raise a privacy complaint, email
     <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a> or
     <a href="/tickets">open a support ticket</a>.
   </p>

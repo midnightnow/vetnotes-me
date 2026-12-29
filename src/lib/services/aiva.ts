@@ -1,3 +1,5 @@
+import { CLOUD_SCRIBE_OPEN } from '../scribeHold';
+import { redactPII } from '../utils/redactor';
 // AIVA SOAP Structuring Service
 // Takes raw transcript and structures it into veterinary SOAP format
 
@@ -46,6 +48,7 @@ const PROCEDURE_MAP: Record<string, string> = {
 };
 
 export async function structureToSOAP(transcript: string, useCloud = false): Promise<SOAPNote> {
+    if (useCloud && !CLOUD_SCRIBE_OPEN) throw new Error("Cloud scribe paused for review");
     if (useCloud && typeof window !== 'undefined') {
         return await structureViaGemini(transcript);
     }
@@ -64,7 +67,7 @@ async function structureViaGemini(transcript: string): Promise<SOAPNote> {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${token}`
             },
-            body: JSON.stringify({ transcript })
+            body: JSON.stringify({ transcript: redactPII(transcript) })
         });
         if (!response.ok) throw new Error('Gemini API call failed');
         const res = await response.json();

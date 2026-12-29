@@ -1,6 +1,8 @@
 // PII Redaction Utility for Client-Side Privacy
 // Runs before any data leaves the browser
 
+import { maskOwnerDetails } from '../ownerPrivacy';
+
 const REDACTION_PATTERNS = [
     // Australian landlines as usually written: "07 4033 2900", "(07) 4033 2900",
     // "+61 7 4033 2900". The mobile rule below wants 3+3/4 digit groups and misses
@@ -64,7 +66,7 @@ export function redactPII(text: string, options: { aggressive?: boolean } = {}):
         }
     }
 
-    return redacted;
+    return maskOwnerDetails(redacted);
 }
 
 export function detectPIITypes(text: string): string[] {
